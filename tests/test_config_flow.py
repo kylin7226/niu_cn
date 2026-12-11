@@ -126,6 +126,11 @@ class TestConfigFlow(unittest.TestCase):
                 async_get_entry=lambda _: entry,
                 async_update_entry=update_entry,
                 async_schedule_reload=lambda _entry_id: None,
+                async_entry_for_domain_unique_id=lambda *_args: None,
+                flow=types.SimpleNamespace(
+                    async_progress_by_handler=lambda *_args, **_kwargs: [],
+                    async_abort=lambda _flow_id: None,
+                ),
             )
         )
         flow.context = {"entry_id": entry.entry_id}
