@@ -38,6 +38,10 @@ class TestTranslations(unittest.TestCase):
         icons = load(COMPONENT / "icons.json")["entity"]
         self.assertEqual(set(icons["sensor"]), set(names))
         self.assertIn("last_track", icons["camera"])
+        for group in icons.values():
+            for definition in group.values():
+                self.assertIn("default", definition)
+                self.assertNotIn("icon", definition)
 
     def test_no_forbidden_translation_keys(self) -> None:
         keys = "\n".join(flatten(load(COMPONENT / "strings.json")))

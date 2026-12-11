@@ -247,8 +247,10 @@ class NiuSensor(NiuEntity, SensorEntity):
         attributes.update(
             {
                 "bms_id": self.coordinator.get_battery_data("bmsId"),
+                "bms_id_b": self.coordinator.get_battery_data("bmsId", "B"),
                 "gsm": self.coordinator.get_motor_data("gsm"),
                 "gps": self.coordinator.get_motor_data("gps"),
+                "time": self.coordinator.get_distance_data("time"),
             }
         )
         return attributes

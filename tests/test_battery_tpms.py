@@ -11,6 +11,8 @@ from custom_components.niu_cn.const import (
 )
 from custom_components.niu_cn.coordinator import NiuDataCoordinator, TIRE_FIELD_ALIASES
 from custom_components.niu_cn.sensor import (
+    NiuSensor,
+    SENSOR_DEFINITIONS,
     async_setup_entry,
     gcj02_to_wgs84,
     normalize_pressure,
@@ -36,6 +38,34 @@ class TestBatteryAndTire(unittest.TestCase):
         self.assertEqual(
             NiuAPI.get_battery_compartment_data(battery, "B", "batteryCharging"), 42
         )
+
+    def test_connected_attributes_include_battery_b_and_track_time(self) -> None:
+        coordinator = make_coordinator()
+        coordinator._data_bat = {
+            "data": {
+                "batteries": {
+                    "compartmentA": {"bmsId": "BMS-A"},
+                    "compartmentB": {"bmsId": "BMS-B"},
+                }
+            }
+        }
+        coordinator._data_moto = {
+            "data": {
+                "gsm": 18,
+                "gps": 12,
+                "lastTrack": {"time": 1700000000},
+            }
+        }
+        description = next(
+            item for item in SENSOR_DEFINITIONS if item.key == "is_connected"
+        )
+        entity = NiuSensor(coordinator, description)
+        attributes = entity.extra_state_attributes or {}
+        self.assertEqual(attributes["bms_id"], "BMS-A")
+        self.assertEqual(attributes["bms_id_b"], "BMS-B")
+        self.assertEqual(attributes["gsm"], 18)
+        self.assertEqual(attributes["gps"], 12)
+        self.assertEqual(attributes["time"], 1700000000)
 
     def test_single_battery_has_no_compartment_b(self) -> None:
         battery = {"data": {"batteries": {"compartmentA": {"batteryCharging": 80}}}}
