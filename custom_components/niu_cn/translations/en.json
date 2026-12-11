@@ -1,0 +1,237 @@
+{
+  "title": "NIU Scooter Integration",
+  "config": {
+    "step": {
+      "user": {
+        "title": "NIU account",
+        "description": "Enter domestic account credentials and scooter index.",
+        "data": {
+          "username": "Username/email",
+          "password": "Password",
+          "scooter_id": "Scooter index"
+        },
+        "data_description": {
+          "scooter_id": "Starts at 0 and matches the app vehicle list order."
+        }
+      },
+      "sensors": {
+        "title": "Select sensors",
+        "description": "Choose sensors, polling interval and TPMS switch.",
+        "data": {
+          "monitored_variables": "Monitored sensors",
+          "scan_interval": "Scan interval (seconds)",
+          "tpms_enabled": "Enable TPMS"
+        },
+        "data_description": {
+          "scan_interval": "Default 300 seconds, range 60–3600.",
+          "tpms_enabled": "Off by default; the tire API is only queried when enabled."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure account",
+        "description": "Update domestic account credentials.",
+        "data": {
+          "username": "Username/email",
+          "password": "Password",
+          "scooter_id": "Scooter index"
+        }
+      },
+      "reconfigure_sensors": {
+        "title": "Reselect sensors",
+        "description": "Update sensors, polling interval and TPMS switch.",
+        "data": {
+          "monitored_variables": "Monitored sensors",
+          "scan_interval": "Scan interval (seconds)",
+          "tpms_enabled": "Enable TPMS"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the NIU domestic API.",
+      "invalid_auth": "Invalid username or password.",
+      "unknown": "Unexpected error.",
+      "no_sensors_selected": "Select at least one sensor.",
+      "invalid_sensors": "Invalid sensor selection.",
+      "rate_limited": "Rate limited; please try again later.",
+      "invalid_scooter_id": "The scooter index does not exist.",
+      "invalid_interval": "Interval must be between 60 and 3600 seconds."
+    },
+    "abort": {
+      "already_configured": "This scooter is already configured.",
+      "reconfigure_successful": "Reconfiguration successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NIU integration options",
+        "description": "Adjust sensors, polling interval and TPMS.",
+        "data": {
+          "monitored_variables": "Monitored sensors",
+          "scan_interval": "Scan interval (seconds)",
+          "tpms_enabled": "Enable TPMS"
+        },
+        "data_description": {
+          "scan_interval": "Changing this reloads the integration.",
+          "tpms_enabled": "Off by default; tire API is only queried when enabled."
+        }
+      }
+    }
+  },
+  "selector": {
+    "sensor": {
+      "options": {
+        "battery_charge": "Battery level",
+        "is_connected": "Battery connection",
+        "times_charged": "Charge count",
+        "temp_descr": "Temperature description",
+        "temperature": "Battery temperature",
+        "battery_grade": "Battery health",
+        "current_speed": "Current speed",
+        "scooter_connected": "Scooter connection",
+        "is_charging": "Charging status",
+        "is_locked": "Lock status",
+        "time_left": "Time left",
+        "estimated_mileage": "Estimated range",
+        "centre_ctrl_batt": "Controller battery",
+        "hdp": "GPS HDOP",
+        "long": "Longitude",
+        "lat": "Latitude",
+        "distance": "Trip distance",
+        "riding_time": "Trip duration",
+        "total_mileage": "Total mileage",
+        "bind_days_count": "Days in use",
+        "last_track_start_time": "Last ride start",
+        "last_track_end_time": "Last ride end",
+        "last_track_distance": "Last ride distance",
+        "last_track_average_speed": "Last ride average speed",
+        "last_track_riding_time": "Last ride duration",
+        "last_track_thumb": "Last ride thumbnail",
+        "battery_charge_a": "Battery compartment A level",
+        "battery_charge_b": "Battery compartment B level",
+        "battery_grade_a": "Battery compartment A health",
+        "battery_grade_b": "Battery compartment B health",
+        "tire_pressure_front": "Front tire pressure",
+        "tire_pressure_rear": "Rear tire pressure",
+        "tire_temperature_front": "Front tire temperature",
+        "tire_temperature_rear": "Rear tire temperature"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_charge": {
+        "name": "Battery level"
+      },
+      "is_connected": {
+        "name": "Battery connection"
+      },
+      "times_charged": {
+        "name": "Charge count"
+      },
+      "temp_descr": {
+        "name": "Temperature description"
+      },
+      "temperature": {
+        "name": "Battery temperature"
+      },
+      "battery_grade": {
+        "name": "Battery health"
+      },
+      "current_speed": {
+        "name": "Current speed"
+      },
+      "scooter_connected": {
+        "name": "Scooter connection"
+      },
+      "is_charging": {
+        "name": "Charging status"
+      },
+      "is_locked": {
+        "name": "Lock status"
+      },
+      "time_left": {
+        "name": "Time left"
+      },
+      "estimated_mileage": {
+        "name": "Estimated range"
+      },
+      "centre_ctrl_batt": {
+        "name": "Controller battery"
+      },
+      "hdp": {
+        "name": "GPS HDOP"
+      },
+      "long": {
+        "name": "Longitude"
+      },
+      "lat": {
+        "name": "Latitude"
+      },
+      "distance": {
+        "name": "Trip distance"
+      },
+      "riding_time": {
+        "name": "Trip duration"
+      },
+      "total_mileage": {
+        "name": "Total mileage"
+      },
+      "bind_days_count": {
+        "name": "Days in use"
+      },
+      "last_track_start_time": {
+        "name": "Last ride start"
+      },
+      "last_track_end_time": {
+        "name": "Last ride end"
+      },
+      "last_track_distance": {
+        "name": "Last ride distance"
+      },
+      "last_track_average_speed": {
+        "name": "Last ride average speed"
+      },
+      "last_track_riding_time": {
+        "name": "Last ride duration"
+      },
+      "last_track_thumb": {
+        "name": "Last ride thumbnail"
+      },
+      "battery_charge_a": {
+        "name": "Battery compartment A level"
+      },
+      "battery_charge_b": {
+        "name": "Battery compartment B level"
+      },
+      "battery_grade_a": {
+        "name": "Battery compartment A health"
+      },
+      "battery_grade_b": {
+        "name": "Battery compartment B health"
+      },
+      "tire_pressure_front": {
+        "name": "Front tire pressure"
+      },
+      "tire_pressure_rear": {
+        "name": "Rear tire pressure"
+      },
+      "tire_temperature_front": {
+        "name": "Front tire temperature"
+      },
+      "tire_temperature_rear": {
+        "name": "Rear tire temperature"
+      }
+    },
+    "camera": {
+      "last_track": {
+        "name": "Last ride thumbnail"
+      }
+    },
+    "device": {
+      "scooter": {
+        "name": "NIU scooter"
+      }
+    }
+  }
+}

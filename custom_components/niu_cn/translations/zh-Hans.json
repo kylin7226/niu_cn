@@ -1,0 +1,237 @@
+{
+  "title": "小牛电动车集成",
+  "config": {
+    "step": {
+      "user": {
+        "title": "NIU 账户",
+        "description": "输入国内服账户凭据和车辆序号。",
+        "data": {
+          "username": "用户名/邮箱",
+          "password": "密码",
+          "scooter_id": "车辆序号"
+        },
+        "data_description": {
+          "scooter_id": "从 0 开始，对应 App 中的车辆列表顺序。"
+        }
+      },
+      "sensors": {
+        "title": "选择传感器",
+        "description": "选择要监控的传感器、轮询间隔和 TPMS 开关。",
+        "data": {
+          "monitored_variables": "监控传感器",
+          "scan_interval": "轮询间隔（秒）",
+          "tpms_enabled": "启用 TPMS"
+        },
+        "data_description": {
+          "scan_interval": "默认 300 秒，范围 60–3600 秒。",
+          "tpms_enabled": "默认关闭；开启后才会请求胎压接口。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置账户",
+        "description": "更新国内服账户凭据。",
+        "data": {
+          "username": "用户名/邮箱",
+          "password": "密码",
+          "scooter_id": "车辆序号"
+        }
+      },
+      "reconfigure_sensors": {
+        "title": "重新选择传感器",
+        "description": "更新传感器、轮询间隔和 TPMS 开关。",
+        "data": {
+          "monitored_variables": "监控传感器",
+          "scan_interval": "轮询间隔（秒）",
+          "tpms_enabled": "启用 TPMS"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接 NIU 国内服接口。",
+      "invalid_auth": "账户或密码无效。",
+      "unknown": "发生意外错误。",
+      "no_sensors_selected": "请至少选择一个传感器。",
+      "invalid_sensors": "选择了无效的传感器。",
+      "rate_limited": "接口请求过于频繁，请稍后再试。",
+      "invalid_scooter_id": "车辆序号不存在。",
+      "invalid_interval": "轮询间隔需在 60–3600 秒之间。"
+    },
+    "abort": {
+      "already_configured": "该车辆已配置。",
+      "reconfigure_successful": "重新配置成功。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NIU 集成选项",
+        "description": "调整传感器、轮询间隔和 TPMS。",
+        "data": {
+          "monitored_variables": "监控传感器",
+          "scan_interval": "轮询间隔（秒）",
+          "tpms_enabled": "启用 TPMS"
+        },
+        "data_description": {
+          "scan_interval": "修改后会自动重载集成。",
+          "tpms_enabled": "默认关闭；开启后才会请求胎压接口。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "sensor": {
+      "options": {
+        "battery_charge": "电池电量",
+        "is_connected": "电池连接状态",
+        "times_charged": "充电次数",
+        "temp_descr": "温度描述",
+        "temperature": "电池温度",
+        "battery_grade": "电池等级",
+        "current_speed": "当前速度",
+        "scooter_connected": "车辆连接状态",
+        "is_charging": "充电状态",
+        "is_locked": "锁定状态",
+        "time_left": "剩余时间",
+        "estimated_mileage": "预估里程",
+        "centre_ctrl_batt": "中控电池电量",
+        "hdp": "GPS 精度因子",
+        "long": "经度",
+        "lat": "纬度",
+        "distance": "本次骑行距离",
+        "riding_time": "本次骑行时间",
+        "total_mileage": "总里程",
+        "bind_days_count": "使用天数",
+        "last_track_start_time": "最后行程开始时间",
+        "last_track_end_time": "最后行程结束时间",
+        "last_track_distance": "最后行程距离",
+        "last_track_average_speed": "最后行程平均速度",
+        "last_track_riding_time": "最后行程骑行时间",
+        "last_track_thumb": "最后行程缩略图",
+        "battery_charge_a": "电池仓 A 电量",
+        "battery_charge_b": "电池仓 B 电量",
+        "battery_grade_a": "电池仓 A 等级",
+        "battery_grade_b": "电池仓 B 等级",
+        "tire_pressure_front": "前轮胎压",
+        "tire_pressure_rear": "后轮胎压",
+        "tire_temperature_front": "前胎温度",
+        "tire_temperature_rear": "后胎温度"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_charge": {
+        "name": "电池电量"
+      },
+      "is_connected": {
+        "name": "电池连接状态"
+      },
+      "times_charged": {
+        "name": "充电次数"
+      },
+      "temp_descr": {
+        "name": "温度描述"
+      },
+      "temperature": {
+        "name": "电池温度"
+      },
+      "battery_grade": {
+        "name": "电池等级"
+      },
+      "current_speed": {
+        "name": "当前速度"
+      },
+      "scooter_connected": {
+        "name": "车辆连接状态"
+      },
+      "is_charging": {
+        "name": "充电状态"
+      },
+      "is_locked": {
+        "name": "锁定状态"
+      },
+      "time_left": {
+        "name": "剩余时间"
+      },
+      "estimated_mileage": {
+        "name": "预估里程"
+      },
+      "centre_ctrl_batt": {
+        "name": "中控电池电量"
+      },
+      "hdp": {
+        "name": "GPS 精度因子"
+      },
+      "long": {
+        "name": "经度"
+      },
+      "lat": {
+        "name": "纬度"
+      },
+      "distance": {
+        "name": "本次骑行距离"
+      },
+      "riding_time": {
+        "name": "本次骑行时间"
+      },
+      "total_mileage": {
+        "name": "总里程"
+      },
+      "bind_days_count": {
+        "name": "使用天数"
+      },
+      "last_track_start_time": {
+        "name": "最后行程开始时间"
+      },
+      "last_track_end_time": {
+        "name": "最后行程结束时间"
+      },
+      "last_track_distance": {
+        "name": "最后行程距离"
+      },
+      "last_track_average_speed": {
+        "name": "最后行程平均速度"
+      },
+      "last_track_riding_time": {
+        "name": "最后行程骑行时间"
+      },
+      "last_track_thumb": {
+        "name": "最后行程缩略图"
+      },
+      "battery_charge_a": {
+        "name": "电池仓 A 电量"
+      },
+      "battery_charge_b": {
+        "name": "电池仓 B 电量"
+      },
+      "battery_grade_a": {
+        "name": "电池仓 A 等级"
+      },
+      "battery_grade_b": {
+        "name": "电池仓 B 等级"
+      },
+      "tire_pressure_front": {
+        "name": "前轮胎压"
+      },
+      "tire_pressure_rear": {
+        "name": "后轮胎压"
+      },
+      "tire_temperature_front": {
+        "name": "前胎温度"
+      },
+      "tire_temperature_rear": {
+        "name": "后胎温度"
+      }
+    },
+    "camera": {
+      "last_track": {
+        "name": "最后行程缩略图"
+      }
+    },
+    "device": {
+      "scooter": {
+        "name": "小牛电动车"
+      }
+    }
+  }
+}

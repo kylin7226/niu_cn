@@ -1,0 +1,12 @@
+{
+  "domain": "niu_cn",
+  "name": "小牛电动车集成",
+  "codeowners": ["@kylin7226"],
+  "config_flow": true,
+  "documentation": "https://github.com/kylin7226/niu_cn",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/kylin7226/niu_cn/issues",
+  "requirements": ["requests>=2.31.0"],
+  "version": "1.0.0"
+}

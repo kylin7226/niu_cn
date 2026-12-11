@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import asyncio
+import types
+import unittest
+from unittest.mock import patch
+
+from custom_components.niu_cn import config_flow
+from custom_components.niu_cn.config_flow import NiuConfigFlow, NiuOptionsFlowHandler
+from custom_components.niu_cn.const import (
+    CONF_MONITORED_VARIABLES,
+    CONF_SCAN_INTERVAL,
+    CONF_TPMS_ENABLED,
+    get_conf,
+)
+from tests.niu_stubs import install
+
+install()
+
+
+async def _valid_input(hass, data):
+    return {
+        "title": "小牛电动车 - 测试车",
+        "sn_id": "SN0001",
+        "scooter_name": "测试车",
+        "scooter_id": 0,
+    }
+
+
+class TestConfigFlow(unittest.TestCase):
+    def test_flow_version_and_no_migration(self) -> None:
+        self.assertEqual(NiuConfigFlow.VERSION, 1)
+        self.assertFalse(hasattr(NiuConfigFlow, "async_migrate_entry"))
+
+    def test_unique_id_is_sn_and_tpms_defaults_off(self) -> None:
+        flow = NiuConfigFlow()
+        flow.hass = types.SimpleNamespace()
+        flow.context = {}
+        with patch.object(config_flow, "validate_input", new=_valid_input):
+            first = asyncio.run(
+                flow.async_step_user({"username": "user", "password": "pwd", "scooter_id": 0})
+            )
+            self.assertEqual(first["step_id"], "sensors")
+            result = asyncio.run(
+                flow.async_step_sensors(
+                    {CONF_MONITORED_VARIABLES: ["battery_charge"], CONF_SCAN_INTERVAL: 300}
+                )
+            )
+
+        self.assertEqual(flow.unique_id, "SN0001")
+        self.assertEqual(result["type"], "create_entry")
+        self.assertFalse(result["data"][CONF_TPMS_ENABLED])
+
+    def test_invalid_scooter_id_error(self) -> None:
+        async def invalid(hass, data):
+            raise config_flow.InvalidScooterID
+
+        flow = NiuConfigFlow()
+        flow.hass = types.SimpleNamespace()
+        flow.context = {}
+        with patch.object(config_flow, "validate_input", new=invalid):
+            result = asyncio.run(
+                flow.async_step_user({"username": "user", "password": "pwd", "scooter_id": 9})
+            )
+        self.assertEqual(result["errors"]["base"], "invalid_scooter_id")
+
+    def test_options_override_and_defaults(self) -> None:
+        entry = types.SimpleNamespace(
+            data={CONF_SCAN_INTERVAL: 300, CONF_TPMS_ENABLED: False},
+            options={CONF_SCAN_INTERVAL: 600},
+        )
+        self.assertEqual(get_conf(entry, CONF_SCAN_INTERVAL), 600)
+        self.assertFalse(get_conf(entry, CONF_TPMS_ENABLED, False))
+
+        handler = NiuOptionsFlowHandler()
+        handler.config_entry = entry
+        result = asyncio.run(handler.async_step_init())
+        defaults = {key.schema: key.default for key in result["data_schema"].schema}
+        self.assertEqual(defaults[CONF_SCAN_INTERVAL], 600)
+        self.assertFalse(defaults[CONF_TPMS_ENABLED])
+
+
+if __name__ == "__main__":
+    unittest.main()
