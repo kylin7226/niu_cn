@@ -1,9 +1,9 @@
 {
   "domain": "niu_cn",
   "name": "小牛电动车集成",
+  "categories": ["vehicles_transport"],
   "codeowners": ["@kylin7226"],
   "config_flow": true,
-  "categories": ["vehicles_transport"],
   "documentation": "https://github.com/kylin7226/niu_cn",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
