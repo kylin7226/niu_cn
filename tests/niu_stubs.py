@@ -227,11 +227,12 @@ def _install_homeassistant() -> None:
         pass
 
     class DataUpdateCoordinator:
-        def __init__(self, hass, logger, name, update_interval=None) -> None:
+        def __init__(self, hass, logger, name, update_interval=None, config_entry=None) -> None:
             self.hass = hass
             self.logger = logger
             self.name = name
             self.update_interval = update_interval
+            self.config_entry = config_entry
             self.data = None
 
         async def async_config_entry_first_refresh(self) -> None:

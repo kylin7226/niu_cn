@@ -36,7 +36,15 @@ class TestConfigFlow(unittest.TestCase):
         flow = NiuConfigFlow()
         flow.hass = types.SimpleNamespace()
         flow.context = {}
-        with patch.object(config_flow, "validate_input", new=_valid_input):
+
+        async def set_unique_id(unique_id):
+            flow.unique_id = unique_id
+
+        with (
+            patch.object(flow, "async_set_unique_id", new=set_unique_id),
+            patch.object(flow, "_abort_if_unique_id_configured", return_value=None),
+            patch.object(config_flow, "validate_input", new=_valid_input),
+        ):
             first = asyncio.run(
                 flow.async_step_user({"username": "user", "password": "pwd", "scooter_id": 0})
             )
@@ -73,8 +81,8 @@ class TestConfigFlow(unittest.TestCase):
         self.assertFalse(get_conf(entry, CONF_TPMS_ENABLED, False))
 
         handler = NiuOptionsFlowHandler()
-        handler.config_entry = entry
-        result = asyncio.run(handler.async_step_init())
+        with patch.object(NiuOptionsFlowHandler, "config_entry", entry):
+            result = asyncio.run(handler.async_step_init())
         defaults = {key.schema: key.default for key in result["data_schema"].schema}
         self.assertEqual(defaults[CONF_SCAN_INTERVAL], 600)
         self.assertFalse(defaults[CONF_TPMS_ENABLED])

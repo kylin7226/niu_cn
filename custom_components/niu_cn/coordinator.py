@@ -79,6 +79,7 @@ class NiuDataCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name="NIU 国内服",
             update_interval=timedelta(seconds=interval),
         )

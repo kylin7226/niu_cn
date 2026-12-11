@@ -32,7 +32,11 @@ def make_entry(options=None):
         CONF_PASSWORD: "pwd",
         CONF_SCOOTER_ID: 0,
     }
-    return types.SimpleNamespace(data=data, options=options or {})
+    entry = types.SimpleNamespace(
+        data=data, options=options or {}, async_on_unload=lambda _callback: None
+    )
+    entry.add_update_listener = lambda _listener: (lambda: None)
+    return entry
 
 
 def fake_hass():
