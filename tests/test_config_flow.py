@@ -27,6 +27,11 @@ async def _valid_input(hass, data):
     }
 
 
+def _default(marker):
+    value = marker.default
+    return value() if callable(value) else value
+
+
 class TestConfigFlow(unittest.TestCase):
     def test_flow_version_and_no_migration(self) -> None:
         self.assertEqual(NiuConfigFlow.VERSION, 1)
@@ -38,7 +43,7 @@ class TestConfigFlow(unittest.TestCase):
         flow.context = {}
 
         async def set_unique_id(unique_id):
-            flow.unique_id = unique_id
+            flow.context["unique_id"] = unique_id
 
         with (
             patch.object(flow, "async_set_unique_id", new=set_unique_id),
@@ -55,7 +60,7 @@ class TestConfigFlow(unittest.TestCase):
                 )
             )
 
-        self.assertEqual(flow.unique_id, "SN0001")
+        self.assertEqual(flow.context["unique_id"], "SN0001")
         self.assertEqual(result["type"], "create_entry")
         self.assertFalse(result["data"][CONF_TPMS_ENABLED])
 
@@ -83,7 +88,9 @@ class TestConfigFlow(unittest.TestCase):
         handler = NiuOptionsFlowHandler()
         with patch.object(NiuOptionsFlowHandler, "config_entry", entry):
             result = asyncio.run(handler.async_step_init())
-        defaults = {key.schema: key.default for key in result["data_schema"].schema}
+        defaults = {
+            key.schema: _default(key) for key in result["data_schema"].schema
+        }
         self.assertEqual(defaults[CONF_SCAN_INTERVAL], 600)
         self.assertFalse(defaults[CONF_TPMS_ENABLED])
 
