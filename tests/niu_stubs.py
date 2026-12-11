@@ -158,7 +158,15 @@ def _install_homeassistant() -> None:
             return ConfigFlowResult({"type": "create_entry", **kwargs})
 
         def async_update_reload_and_abort(self, entry, **kwargs) -> ConfigFlowResult:
-            return ConfigFlowResult({"type": "abort", "entry": entry, **kwargs})
+            for key in ("title", "data", "options"):
+                if key in kwargs:
+                    setattr(entry, key, kwargs[key])
+            return ConfigFlowResult(
+                {
+                    "type": "abort",
+                    "reason": kwargs.get("reason", "reconfigure_successful"),
+                }
+            )
 
     class OptionsFlow:
         config_entry: Any = None

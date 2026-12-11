@@ -113,9 +113,19 @@ class TestConfigFlow(unittest.TestCase):
             seen.update(data)
             return await _valid_input(hass, data)
 
+        def update_entry(entry, **kwargs):
+            for key in ("title", "data", "options"):
+                if key in kwargs and kwargs[key] is not None:
+                    setattr(entry, key, kwargs[key])
+            return True
+
         flow = NiuConfigFlow()
         flow.hass = types.SimpleNamespace(
-            config_entries=types.SimpleNamespace(async_get_entry=lambda _: entry)
+            config_entries=types.SimpleNamespace(
+                async_get_entry=lambda _: entry,
+                async_update_entry=update_entry,
+                async_schedule_reload=lambda _entry_id: None,
+            )
         )
         flow.context = {"entry_id": entry.entry_id}
 
@@ -142,17 +152,18 @@ class TestConfigFlow(unittest.TestCase):
         self.assertEqual(form["step_id"], "reconfigure_sensors")
         self.assertEqual(seen[CONF_SCOOTER_ID], 1)
         self.assertEqual(result["type"], "abort")
+        self.assertEqual(result["reason"], "reconfigure_successful")
         self.assertEqual(
-            result["options"],
+            entry.options,
             {
                 CONF_MONITORED_VARIABLES: ["battery_charge"],
                 CONF_SCAN_INTERVAL: 600,
                 CONF_TPMS_ENABLED: True,
             },
         )
-        self.assertEqual(result["data"][CONF_SCOOTER_ID], 1)
-        self.assertEqual(result["data"]["sn_id"], "SN0001")
-        self.assertEqual(result["title"], "小牛电动车 - 测试车")
+        self.assertEqual(entry.data[CONF_SCOOTER_ID], 1)
+        self.assertEqual(entry.data["sn_id"], "SN0001")
+        self.assertEqual(entry.title, "小牛电动车 - 测试车")
 
     def test_options_override_and_defaults(self) -> None:
         entry = types.SimpleNamespace(
