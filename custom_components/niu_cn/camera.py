@@ -45,13 +45,15 @@ def _detect_image_content_type(content: bytes) -> str | None:
 
 
 def _is_domestic_thumb_path(path: str) -> bool:
-    return "/track/thumb/" in path and "/track/overseas/thumb/" not in path
+    return path.startswith("/track/thumb/") and "/track/overseas/thumb/" not in path
 
 
 def _thumbnail_url_candidates(url: str) -> list[str]:
     """Return only HTTPS candidates on the domestic host allow-list."""
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in THUMB_HOSTS:
+        return []
+    if parsed.username or parsed.password or parsed.port not in (None, 443):
         return []
     if "-fk" in (parsed.netloc + parsed.path + parsed.query).lower():
         return []
@@ -135,32 +137,45 @@ class LastTrackCamera(NiuEntity, Camera):
                 async with asyncio.timeout(GET_IMAGE_TOTAL_TIMEOUT):
                     for candidate in candidates:
                         host = _safe_host(candidate)
+                        too_large = False
+                        content = b""
                         try:
-                            response = await client.get(
+                            async with client.stream(
+                                "GET",
                                 candidate,
                                 timeout=GET_IMAGE_TIMEOUT,
                                 follow_redirects=False,
-                            )
-                            response.raise_for_status()
+                            ) as response:
+                                response.raise_for_status()
+                                chunks: list[bytes] = []
+                                size = 0
+                                async for chunk in response.aiter_bytes():
+                                    size += len(chunk)
+                                    if size > MAX_IMAGE_BYTES:
+                                        too_large = True
+                                        break
+                                    chunks.append(chunk)
+                                if not too_large:
+                                    content = b"".join(chunks)
+                                content_type = (
+                                    response.headers.get("content-type", "")
+                                    .partition(";")[0]
+                                    .strip()
+                                    .lower()
+                                )
                         except (httpx.TimeoutException, httpx.HTTPStatusError, httpx.RequestError):
                             _LOGGER.debug("获取缩略图候选失败 (host: %s)", host)
                             continue
 
-                        if len(response.content or b"") > MAX_IMAGE_BYTES:
+                        if too_large:
                             _LOGGER.warning("缩略图响应体过大 (host: %s)", host)
                             continue
-                        content_type = (
-                            response.headers.get("content-type", "")
-                            .partition(";")[0]
-                            .strip()
-                            .lower()
-                        )
-                        detected = _detect_image_content_type(response.content)
+                        detected = _detect_image_content_type(content)
                         if detected is None:
                             _LOGGER.warning(
                                 "缩略图数据无效 (host: %s, %s)",
                                 host,
-                                _invalid_image_description(response.content),
+                                _invalid_image_description(content),
                             )
                             continue
                         if content_type and not _content_type_matches(content_type, detected):
@@ -169,12 +184,14 @@ class LastTrackCamera(NiuEntity, Camera):
                             )
                             continue
                         self.content_type = detected
-                        self._last_image = response.content
+                        self._last_image = content
                         self._last_url = url
                         self._failed_url = None
                         return self._last_image
-            except (TimeoutError, asyncio.CancelledError):
-                _LOGGER.debug("获取 NIU 缩略图超时或取消")
+            except TimeoutError:
+                _LOGGER.debug("获取 NIU 缩略图超时")
+            except asyncio.CancelledError:
+                raise
 
         self._failed_url = url
         self._failure_retry_at = monotonic() + IMAGE_FAILURE_RETRY_INTERVAL

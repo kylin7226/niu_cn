@@ -176,7 +176,7 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> NiuOptionsFlowHandler:
-        return NiuOptionsFlowHandler()
+        return NiuOptionsFlowHandler(config_entry)
 
     async def async_step_user(self, user_input=None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -288,8 +288,12 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_SCAN_INTERVAL: clamp_interval(interval),
                     CONF_TPMS_ENABLED: tpms_enabled,
                 }
+                sn_id = self._input_data["sn_id"]
+                await self.async_set_unique_id(sn_id)
+                self._abort_if_unique_id_configured()
                 return self.async_update_reload_and_abort(
                     entry,
+                    unique_id=sn_id,
                     data=data,
                     options=options,
                     title=self._input_data["title"],
@@ -304,6 +308,13 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class NiuOptionsFlowHandler(OptionsFlow):
     """Handle NIU domestic integration options."""
+
+    def __init__(self, config_entry: ConfigEntry) -> None:
+        self._config_entry = config_entry
+
+    @property
+    def config_entry(self) -> ConfigEntry:
+        return self._config_entry
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

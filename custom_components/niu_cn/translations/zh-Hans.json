@@ -24,7 +24,7 @@
         },
         "data_description": {
           "scan_interval": "默认 300 秒，范围 60–3600 秒。",
-          "tpms_enabled": "默认关闭；开启后才会请求胎压接口。"
+          "tpms_enabled": "默认关闭；开启且选择胎压/胎温传感器后才会请求胎压接口。"
         }
       },
       "reconfigure": {
@@ -73,7 +73,7 @@
         },
         "data_description": {
           "scan_interval": "修改后会自动重载集成。",
-          "tpms_enabled": "默认关闭；开启后才会请求胎压接口。"
+          "tpms_enabled": "默认关闭；开启且选择胎压/胎温传感器后才会请求胎压接口。"
         }
       }
     }

@@ -93,6 +93,7 @@ class TestConfigFlow(unittest.TestCase):
     def test_reconfigure_updates_options_and_title(self) -> None:
         entry = types.SimpleNamespace(
             entry_id="entry-1",
+            unique_id="SN_OLD",
             data={
                 CONF_USERNAME: "user",
                 CONF_PASSWORD: "pwd",
@@ -114,7 +115,7 @@ class TestConfigFlow(unittest.TestCase):
             return await _valid_input(hass, data)
 
         def update_entry(entry, **kwargs):
-            for key in ("title", "data", "options"):
+            for key in ("unique_id", "title", "data", "options"):
                 if key in kwargs and kwargs[key] is not None:
                     setattr(entry, key, kwargs[key])
             return True
@@ -163,6 +164,7 @@ class TestConfigFlow(unittest.TestCase):
         )
         self.assertEqual(entry.data[CONF_SCOOTER_ID], 1)
         self.assertEqual(entry.data["sn_id"], "SN0001")
+        self.assertEqual(entry.unique_id, "SN0001")
         self.assertEqual(entry.title, "小牛电动车 - 测试车")
 
     def test_options_override_and_defaults(self) -> None:
@@ -173,9 +175,8 @@ class TestConfigFlow(unittest.TestCase):
         self.assertEqual(get_conf(entry, CONF_SCAN_INTERVAL), 600)
         self.assertFalse(get_conf(entry, CONF_TPMS_ENABLED, False))
 
-        handler = NiuOptionsFlowHandler()
-        with patch.object(NiuOptionsFlowHandler, "config_entry", entry):
-            result = asyncio.run(handler.async_step_init())
+        handler = NiuOptionsFlowHandler(entry)
+        result = asyncio.run(handler.async_step_init())
         defaults = {
             key.schema: _default(key) for key in result["data_schema"].schema
         }

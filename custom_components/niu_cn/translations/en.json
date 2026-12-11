@@ -24,7 +24,7 @@
         },
         "data_description": {
           "scan_interval": "Default 300 seconds, range 60–3600.",
-          "tpms_enabled": "Off by default; the tire API is only queried when enabled."
+          "tpms_enabled": "Off by default; the tire API is only queried when enabled and tire sensors are selected."
         }
       },
       "reconfigure": {
@@ -73,7 +73,7 @@
         },
         "data_description": {
           "scan_interval": "Changing this reloads the integration.",
-          "tpms_enabled": "Off by default; tire API is only queried when enabled."
+          "tpms_enabled": "Off by default; the tire API is only queried when enabled and tire sensors are selected."
         }
       }
     }

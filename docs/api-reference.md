@@ -322,7 +322,7 @@ NIU 没有面向开发者的公开官方 API 文档。现有接口来自官方 A
 | last_track_thumb | 行程列表 v5 | `track_thumb` | — |
 | battery_charge_a / b | 电池信息 | `compartmentA/B.batteryCharging` | % |
 | battery_grade_a / b | 电池信息 | `compartmentA/B.gradeBattery` | % |
-| tire_pressure_front / rear | TPMS 或车辆索引 | 当前别名表 / `front_wheel_pressure` 等 | kPa |
+| tire_pressure_front / rear | TPMS | 当前别名表 | kPa |
 | tire_temperature_front / rear | TPMS | 当前别名表 | °C |
 | last_track_type / date | 行程列表 v5 | `type` / `date` | — |
 | last_track_power_consumption | 行程列表 v5 | `power_consumption` | — |
@@ -411,7 +411,8 @@ NIU 没有面向开发者的公开官方 API 文档。现有接口来自官方 A
 ### 8.3 与代码的同步关系
 
 - `const.py` 是 API URI、传感器 key、默认值和白名单的唯一代码来源。
-- `api.py` 是唯一请求入口，统一处理 token、UA、超时、响应大小、HTTP 状态与业务状态。
+- `api.py` 是唯一请求入口，统一处理 token、UA、超时、响应大小、HTTP 状态与业务状态；登录接口按 token 结构校验，不依赖业务 `status` 字段。
+- API 请求禁用重定向，响应按流式读取并限制大小；异常消息不回显服务端原始内容或完整 URL。
 - `coordinator.py` 决定按需请求分组和失败保留策略；新增数据源不得破坏单接口失败隔离。
 - `sensor.py` 中的单位、状态类和属性必须与本文字段说明一致。
 - 翻译、图标、README、测试和本文必须一起变更；AI 修改流程见 [AGENTS.md](../AGENTS.md)。

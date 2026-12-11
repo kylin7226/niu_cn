@@ -40,7 +40,7 @@ python3 -m compileall -q custom_components tests
 - `rate_limited`：等待 `Retry-After` 或增大轮询间隔。
 - `cannot_connect`：确认网络可直接访问国内服，且未设置代理环境。
 - `1304` / `1306`：接口要求车主权限或 SN 未绑定，检查账号是否为车主。
-- 实体长时间不可用：查看实体属性中的最后有效数据，并检查是否所有接口均失败。
+- 实体长时间不可用：检查是否所有接口均失败，并查看 Home Assistant 日志中的脱敏错误摘要。
 
 ## 安装
 
@@ -59,17 +59,17 @@ python3 -m compileall -q custom_components tests
 
 - 监控传感器：可随时增删，保存后自动重载
 - 轮询间隔：默认 300 秒，范围 60–3600 秒
-- 启用 TPMS：默认关闭；开启后才会请求 `/v5/tire_gauge/status`
+- 启用 TPMS：默认关闭；开启且选择胎压/胎温传感器后才会请求 `/v5/tire_gauge/status`
 
 骑行统计、电池健康和扩展车辆状态均为按需选择；未选择对应传感器时不会请求额外接口。连续失败时轮询间隔按 2 的幂退避，最多 8 倍；单接口失败保留上一轮数据，全部失败时实体不可用。token 超过 12 小时会自动重新登录。HTTP 429 会按 `Retry-After` 调整轮询间隔。
 
 ## 双电池
 
-按电池仓 A/B 显示，不提供电池角色选项。电池仓 A 对应 `compartmentA`，电池仓 B 对应 `compartmentB`。单电池车辆没有 `compartmentB` 时，B 系列实体不可用。
+按电池仓 A/B 显示，不提供电池角色选项。电池仓 A 对应 `compartmentA`，电池仓 B 对应 `compartmentB`。单电池车辆没有 `compartmentB` 时，B 系列实体无数据。
 
 ## TPMS
 
-TPMS 默认关闭，开启后新增 4 个传感器。胎压统一为 `kPa`，胎温统一为 `°C`，字段别名兼容大小写和常见变体。
+TPMS 默认关闭；开启且选择胎压/胎温传感器后才会请求 `/v5/tire_gauge/status` 并创建对应实体。胎压统一为 `kPa`，胎温统一为 `°C`，字段别名兼容大小写和常见变体。当前真实样本为 `null`，`front/rear` 内部结构未验证，相关实体可能无数据。
 
 ## 骑行统计
 

@@ -16,14 +16,12 @@ from .api import NiuAPI, NiuAuthError, NiuConnectionError, NiuRateLimitError
 from .const import (
     CONF_MONITORED_VARIABLES,
     CONF_SCAN_INTERVAL,
-    CONF_SCOOTER_ID,
     CONF_TPMS_ENABLED,
     CONF_USERNAME,
     CONF_PASSWORD,
     CYCLING_SORTBY,
     DEFAULT_MONITORED_VARIABLES,
     DEFAULT_SCAN_INTERVAL,
-    DEFAULT_SCOOTER_ID,
     DEFAULT_TPMS_ENABLED,
     MAX_BACKOFF_FACTOR,
     SENSOR_TYPE_BATTERY_A,
@@ -163,8 +161,8 @@ class NiuDataCoordinator(DataUpdateCoordinator):
         self.update_interval = timedelta(seconds=self._base_interval)
 
     def _apply_rate_limit(self, retry_after: int | None) -> None:
-        if retry_after:
-            self.update_interval = timedelta(seconds=clamp_interval(retry_after))
+        if retry_after is not None:
+            self.update_interval = timedelta(seconds=max(0, retry_after))
             self._fail_streak = 0
 
     def _invalidate_token(self) -> None:
@@ -238,11 +236,20 @@ class NiuDataCoordinator(DataUpdateCoordinator):
         except (KeyError, TypeError) as err:
             raise NiuConnectionError("车辆列表响应结构异常") from err
 
-        scooter_id = int(self.config_entry.data.get(CONF_SCOOTER_ID, DEFAULT_SCOOTER_ID))
-        if scooter_id < 0 or scooter_id >= len(items):
-            raise NiuConnectionError(f"滑板车 ID {scooter_id} 超出范围")
-        vehicle = items[scooter_id]
-        self.sn = vehicle.get("sn_id")
+        sn_id = self.config_entry.data.get("sn_id")
+        if not sn_id:
+            raise NiuConnectionError("配置缺少 sn_id")
+        vehicle = next(
+            (
+                item
+                for item in items
+                if isinstance(item, dict) and item.get("sn_id") == sn_id
+            ),
+            None,
+        )
+        if vehicle is None:
+            raise NiuConnectionError("车辆列表中未找到已配置 SN")
+        self.sn = sn_id
         self.scooter_name = vehicle.get("scooter_name") or self.scooter_name
         self.sku_name = vehicle.get("sku_name") or self.sku_name
         self.product_type = vehicle.get("product_type") or self.product_type
@@ -254,13 +261,11 @@ class NiuDataCoordinator(DataUpdateCoordinator):
             self.api.safe_vehicle_image_url(vehicle.get("index_scooter_img_dark"))
             or self.vehicle_image_url_dark
         )
-        if not self.sn:
-            raise NiuConnectionError("车辆列表缺少 sn_id")
 
     async def _fetch_all(self) -> int:
         selected = self._selected_sensors()
         jobs = []
-        if selected & BATTERY_KEYS:
+        if selected & BATTERY_KEYS or "is_connected" in selected:
             jobs.append(("battery", self._update_battery))
         if selected & HEALTH_KEYS:
             jobs.append(("health", self._update_health))
@@ -272,14 +277,16 @@ class NiuDataCoordinator(DataUpdateCoordinator):
             jobs.append(("cycling", self._update_cycling))
         # The camera platform is always registered and needs the latest track thumbnail.
         jobs.append(("track", self._update_track))
-        if self._tpms_enabled():
+        if self._tpms_enabled() and selected & TIRE_KEYS:
             jobs.append(("tire", self._update_tire))
 
+        track_required = bool(selected & TRACK_KEYS)
         ok = 0
         for name, job in jobs:
             try:
                 await job()
-                ok += 1
+                if name != "track" or track_required:
+                    ok += 1
             except (NiuAuthError, NiuRateLimitError):
                 raise
             except (NiuConnectionError, KeyError, TypeError, ValueError) as err:
@@ -297,8 +304,11 @@ class NiuDataCoordinator(DataUpdateCoordinator):
         )
 
     async def _update_cycling(self) -> None:
+        selected = self._selected_sensors()
         result: dict[int, dict] = {}
-        for sortby in CYCLING_SORTBY.values():
+        for key, sortby in CYCLING_SORTBY.items():
+            if key not in selected:
+                continue
             result[sortby] = await self.hass.async_add_executor_job(
                 self.api.get_cycling_statistics, self.sn, self.token, sortby
             )
@@ -417,35 +427,48 @@ class NiuDataCoordinator(DataUpdateCoordinator):
         }
 
     def get_motor_data(self, field: str):
-        if not self._data_moto or "data" not in self._data_moto:
+        if not isinstance(self._data_moto, dict):
             return None
-        return self._data_moto["data"].get(field)
+        payload = self._data_moto.get("data")
+        return payload.get(field) if isinstance(payload, dict) else None
 
     def get_distance_data(self, field: str):
-        if not self._data_moto or "data" not in self._data_moto:
+        if not isinstance(self._data_moto, dict):
             return None
-        last_track = self._data_moto["data"].get("lastTrack")
+        payload = self._data_moto.get("data")
+        if not isinstance(payload, dict):
+            return None
+        last_track = payload.get("lastTrack")
         return last_track.get(field) if isinstance(last_track, dict) else None
 
     def get_position_data(self, field: str):
-        if not self._data_moto or "data" not in self._data_moto:
+        if not isinstance(self._data_moto, dict):
+            return None
+        payload = self._data_moto.get("data")
+        if not isinstance(payload, dict):
             return None
         # The upstream API spells this key "postion"; keep it intentionally.
-        position = self._data_moto["data"].get("postion")
+        position = payload.get("postion")
         return position.get(field) if isinstance(position, dict) else None
 
     def get_overall_data(self, field: str):
-        if not self._data_overall or "data" not in self._data_overall:
+        if not isinstance(self._data_overall, dict):
             return None
-        return self._data_overall["data"].get(field)
+        payload = self._data_overall.get("data")
+        return payload.get(field) if isinstance(payload, dict) else None
 
     def get_track_data(self, field: str):
-        if not self._data_track or "data" not in self._data_track:
+        if not isinstance(self._data_track, dict):
             return None
-        tracks = self._data_track["data"]
-        if not tracks:
+        payload = self._data_track.get("data")
+        if not isinstance(payload, dict):
+            return None
+        tracks = payload.get("items")
+        if not isinstance(tracks, list) or not tracks:
             return None
         latest = tracks[0]
+        if not isinstance(latest, dict):
+            return None
         try:
             if field in ("startTime", "endTime"):
                 return datetime.fromtimestamp(latest[field] / 1000).strftime("%Y-%m-%d %H:%M:%S")

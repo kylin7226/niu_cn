@@ -28,11 +28,11 @@
 4. 不新增未经抓包或用户确认的 API 路径；新增接口必须先低频探测并记录脱敏结果。
 5. 不把账号、密码、token、refresh token、车架号、用户 ID、手机号、邮箱或签名参数写入日志、文档或测试数据；SN 用于设备标识，BMS ID 和坐标仅作为设计内的实体状态/属性展示，真实值不写入日志或文档。
 6. 日志只记录错误类型和脱敏摘要；不得把完整请求、响应或 URL 签名写入日志。
-7. 图片 URL 必须 HTTPS、国内 host 白名单，并拒绝 `-fk` / overseas 路径；相机不得跟随跨域重定向，需校验内容类型、魔数和大小。
+7. API 与相机均不跟随重定向；图片 URL 必须 HTTPS、国内 host 白名单，并拒绝 `-fk` / overseas 路径；相机需校验内容类型、魔数和大小。
 8. 配置流、选项流、错误提示、实体名称、README 和 API 文档保持中文；`en.json` 仅作翻译一致性配套。
 9. 实体名称由 translation key 与 `has_entity_name=True` 生成；代码不要直接构造中文 entity_id 或写死中文实体名。
 10. 默认电池按电池仓 A/B 显示；不要引入内置/驱动电池角色选项。
-11. TPMS 默认关闭；只有启用后才请求 `/v5/tire_gauge/status`。
+11. TPMS 默认关闭；只有启用且选择胎压/胎温传感器后才请求 `/v5/tire_gauge/status`。
 12. 当前 TPMS 别名表与真实 `data.front`/`data.rear` 结构不同，且样本为 `null`；没有新硬件样本前不要假设其内部结构。
 13. 不添加 config entry 迁移、entity registry 迁移或 `MIGRATION.md`。
 14. 不把项目发布为其他集成的更新版本，不修改 domain、中文名、仓库地址或 HACS 名称，除非用户明确要求。

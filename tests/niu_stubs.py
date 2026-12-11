@@ -158,7 +158,7 @@ def _install_homeassistant() -> None:
             return ConfigFlowResult({"type": "create_entry", **kwargs})
 
         def async_update_reload_and_abort(self, entry, **kwargs) -> ConfigFlowResult:
-            for key in ("title", "data", "options"):
+            for key in ("unique_id", "title", "data", "options"):
                 if key in kwargs:
                     setattr(entry, key, kwargs[key])
             return ConfigFlowResult(

@@ -32,6 +32,9 @@ class TestCameraSafety(unittest.TestCase):
             "https://evil.example/track/thumb/a.jpg",
             "https://app-api.niu.com/track/overseas/thumb/a.jpg",
             "https://app-api.niu.com/track/thumb/a-fk.jpg",
+            "https://app-api.niu.com/evil/track/thumb/a.jpg",
+            "https://app-api.niu.com:8443/track/thumb/a.jpg",
+            "https://user:pass@app-api.niu.com/track/thumb/a.jpg",
         ):
             self.assertEqual(_thumbnail_url_candidates(bad), [])
 
@@ -39,6 +42,12 @@ class TestCameraSafety(unittest.TestCase):
             NiuAPI.rewrite_thumb_url(
                 "https://app-api.niu.com/track/overseas/thumb/a.jpg?sig=abc"
             )
+        )
+        self.assertIsNone(
+            NiuAPI.rewrite_thumb_url("https://app-api.niu.com/evil/track/thumb/a.jpg")
+        )
+        self.assertIsNone(
+            NiuAPI.rewrite_thumb_url("https://app-api.niu.com:8443/track/thumb/a.jpg")
         )
         self.assertIn(
             "app-api.niu.com",
@@ -110,6 +119,18 @@ class TestCameraSafety(unittest.TestCase):
         self.assertIn("follow_redirects=False", source)
         self.assertNotIn("follow_redirects=True", source)
         self.assertIn("trust_env=False", source)
+
+
+    def test_streaming_limit_and_cancel_propagation(self) -> None:
+        source = (
+            pathlib.Path(__file__).resolve().parents[1]
+            / "custom_components"
+            / "niu_cn"
+            / "camera.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("aiter_bytes", source)
+        self.assertIn("MAX_IMAGE_BYTES", source)
+        self.assertIn("except asyncio.CancelledError:", source)
 
 
 if __name__ == "__main__":

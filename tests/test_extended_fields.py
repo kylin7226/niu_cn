@@ -5,6 +5,7 @@ import types
 import unittest
 
 from custom_components.niu_cn.api import NiuAPI
+from custom_components.niu_cn.const import CONF_MONITORED_VARIABLES
 from custom_components.niu_cn.sensor import NiuSensor, SENSOR_DEFINITIONS
 from tests.niu_stubs import install
 from tests.test_coordinator import make_coordinator
@@ -127,8 +128,14 @@ class TestExtendedFields(unittest.TestCase):
             coordinator.vehicle_image_url_dark, "https://img.niucache.com/b.png"
         )
 
-    def test_cycling_update_queries_all_periods(self) -> None:
-        coordinator = make_coordinator()
+    def test_cycling_update_queries_selected_periods(self) -> None:
+        coordinator = make_coordinator(
+            {
+                CONF_MONITORED_VARIABLES: [
+                    "cycling_daily", "cycling_weekly", "cycling_monthly",
+                ]
+            }
+        )
         calls = []
 
         def fake(sn, token, sortby):
@@ -139,6 +146,19 @@ class TestExtendedFields(unittest.TestCase):
         asyncio.run(coordinator._update_cycling())
         self.assertEqual(calls, [1, 2, 3])
         self.assertEqual(set(coordinator._data_cycling), {1, 2, 3})
+
+    def test_cycling_update_queries_only_selected_period(self) -> None:
+        coordinator = make_coordinator({CONF_MONITORED_VARIABLES: ["cycling_daily"]})
+        calls = []
+
+        def fake(sn, token, sortby):
+            calls.append(sortby)
+            return {"data": {"items": []}}
+
+        coordinator.api.get_cycling_statistics = fake
+        asyncio.run(coordinator._update_cycling())
+        self.assertEqual(calls, [1])
+        self.assertEqual(set(coordinator._data_cycling), {1})
 
     def test_cycling_null_row_is_filtered(self) -> None:
         coordinator = make_coordinator()
@@ -212,6 +232,40 @@ class TestExtendedFields(unittest.TestCase):
         attributes = entity.extra_state_attributes or {}
         self.assertEqual(attributes["charge_count"], "12")
         self.assertEqual(attributes["faults"], ["fault"])
+
+
+    def test_track_items_structure(self) -> None:
+        coordinator = make_coordinator()
+        coordinator._data_track = {
+            "data": {
+                "items": [
+                    {
+                        "startTime": 1700000000000,
+                        "distance": 123,
+                        "track_thumb": "https://app-api.niu.com/track/thumb/a.jpg",
+                    }
+                ],
+                "track_mileage": [],
+            }
+        }
+        self.assertEqual(coordinator.get_track_data("distance"), 123)
+        self.assertIsNotNone(coordinator.get_track_data("startTime"))
+        self.assertIn("/track/thumb/", coordinator.get_track_data("track_thumb"))
+
+    def test_null_compartment_returns_none(self) -> None:
+        api = NiuAPI("user", "pwd")
+        self.assertIsNone(
+            api.get_battery_compartment_data(
+                {"data": {"batteries": {"compartmentB": None}}}, "B", "batteryCharging"
+            )
+        )
+        self.assertIsNone(
+            api.get_health_compartment_data(
+                {"data": {"batteries": {"compartmentB": None}}}, "B", "fault_count"
+            )
+        )
+        self.assertFalse(api.has_health_second_battery({"data": None}))
+        api.close()
 
 
 if __name__ == "__main__":
