@@ -13,7 +13,6 @@ import httpx
 from homeassistant.components.camera import Camera
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.httpx_client import get_async_client
 
 from .const import CAMERA_UNIQUE_ID_SUFFIX, THUMB_HOSTS
 from .coordinator import NiuDataCoordinator
@@ -129,51 +128,53 @@ class LastTrackCamera(NiuEntity, Camera):
             self._failure_retry_at = monotonic() + IMAGE_FAILURE_RETRY_INTERVAL
             return self._last_image
 
-        client = get_async_client(self.hass, verify_ssl=True)
-        try:
-            async with asyncio.timeout(GET_IMAGE_TOTAL_TIMEOUT):
-                for candidate in candidates:
-                    host = _safe_host(candidate)
-                    try:
-                        response = await client.get(
-                            candidate,
-                            timeout=GET_IMAGE_TIMEOUT,
-                            follow_redirects=False,
-                        )
-                        response.raise_for_status()
-                    except (httpx.TimeoutException, httpx.HTTPStatusError, httpx.RequestError):
-                        _LOGGER.debug("获取缩略图候选失败 (host: %s)", host)
-                        continue
+        async with httpx.AsyncClient(
+            trust_env=False, verify=True, follow_redirects=False
+        ) as client:
+            try:
+                async with asyncio.timeout(GET_IMAGE_TOTAL_TIMEOUT):
+                    for candidate in candidates:
+                        host = _safe_host(candidate)
+                        try:
+                            response = await client.get(
+                                candidate,
+                                timeout=GET_IMAGE_TIMEOUT,
+                                follow_redirects=False,
+                            )
+                            response.raise_for_status()
+                        except (httpx.TimeoutException, httpx.HTTPStatusError, httpx.RequestError):
+                            _LOGGER.debug("获取缩略图候选失败 (host: %s)", host)
+                            continue
 
-                    if len(response.content or b"") > MAX_IMAGE_BYTES:
-                        _LOGGER.warning("缩略图响应体过大 (host: %s)", host)
-                        continue
-                    content_type = (
-                        response.headers.get("content-type", "")
-                        .partition(";")[0]
-                        .strip()
-                        .lower()
-                    )
-                    detected = _detect_image_content_type(response.content)
-                    if detected is None:
-                        _LOGGER.warning(
-                            "缩略图数据无效 (host: %s, %s)",
-                            host,
-                            _invalid_image_description(response.content),
+                        if len(response.content or b"") > MAX_IMAGE_BYTES:
+                            _LOGGER.warning("缩略图响应体过大 (host: %s)", host)
+                            continue
+                        content_type = (
+                            response.headers.get("content-type", "")
+                            .partition(";")[0]
+                            .strip()
+                            .lower()
                         )
-                        continue
-                    if content_type and not _content_type_matches(content_type, detected):
-                        _LOGGER.warning(
-                            "缩略图 content-type 与签名不一致 (host: %s)", host
-                        )
-                        continue
-                    self.content_type = detected
-                    self._last_image = response.content
-                    self._last_url = url
-                    self._failed_url = None
-                    return self._last_image
-        except (TimeoutError, asyncio.CancelledError):
-            _LOGGER.debug("获取 NIU 缩略图超时或取消")
+                        detected = _detect_image_content_type(response.content)
+                        if detected is None:
+                            _LOGGER.warning(
+                                "缩略图数据无效 (host: %s, %s)",
+                                host,
+                                _invalid_image_description(response.content),
+                            )
+                            continue
+                        if content_type and not _content_type_matches(content_type, detected):
+                            _LOGGER.warning(
+                                "缩略图 content-type 与签名不一致 (host: %s)", host
+                            )
+                            continue
+                        self.content_type = detected
+                        self._last_image = response.content
+                        self._last_url = url
+                        self._failed_url = None
+                        return self._last_image
+            except (TimeoutError, asyncio.CancelledError):
+                _LOGGER.debug("获取 NIU 缩略图超时或取消")
 
         self._failed_url = url
         self._failure_retry_at = monotonic() + IMAGE_FAILURE_RETRY_INTERVAL

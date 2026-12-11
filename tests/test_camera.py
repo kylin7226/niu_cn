@@ -109,6 +109,7 @@ class TestCameraSafety(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("follow_redirects=False", source)
         self.assertNotIn("follow_redirects=True", source)
+        self.assertIn("trust_env=False", source)
 
 
 if __name__ == "__main__":

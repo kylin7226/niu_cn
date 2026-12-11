@@ -114,7 +114,41 @@
         "tire_pressure_front": "Front tire pressure",
         "tire_pressure_rear": "Rear tire pressure",
         "tire_temperature_front": "Front tire temperature",
-        "tire_temperature_rear": "Rear tire temperature"
+        "tire_temperature_rear": "Rear tire temperature",
+        "sku_name": "Model name",
+        "product_type": "Product type",
+        "vehicle_image_url": "Vehicle image URL",
+        "cycling_daily": "Daily riding mileage",
+        "cycling_weekly": "Weekly riding mileage",
+        "cycling_monthly": "Monthly riding mileage",
+        "is_acc_on": "ACC power status",
+        "is_fortification_on": "Alarm armed status",
+        "head_light_status": "Headlight status",
+        "is_cushion_lock_on": "Seat lock status",
+        "battery_cang_lock": "Battery compartment lock",
+        "alarm_sound_status": "Alarm sound status",
+        "low_power_mode_value": "Low power mode",
+        "cycling_model": "Riding mode",
+        "battery_range": "Battery range",
+        "charging_time": "Charging time",
+        "shaking_value": "Shaking value",
+        "location_type": "Location type",
+        "gps_status": "GPS status",
+        "gsm_status": "GSM status",
+        "last_gps_time": "Last GPS time",
+        "last_info_time": "Last info time",
+        "estimated_mileage_ratio": "Estimated mileage ratio",
+        "new_estimated_mileage_ratio": "New estimated mileage ratio",
+        "battery_fault_count_a": "Battery compartment A fault count",
+        "battery_fault_count_b": "Battery compartment B fault count",
+        "battery_health_a": "Battery compartment A health result",
+        "battery_health_b": "Battery compartment B health result",
+        "last_track_type": "Last ride type",
+        "last_track_date": "Last ride date",
+        "last_track_power_consumption": "Last ride power consumption",
+        "last_track_meet_count": "Last ride meet count",
+        "last_track_track_category": "Last ride category",
+        "last_track_mileage": "Last mileage record"
       }
     }
   },
@@ -221,6 +255,108 @@
       },
       "tire_temperature_rear": {
         "name": "Rear tire temperature"
+      },
+      "sku_name": {
+        "name": "Model name"
+      },
+      "product_type": {
+        "name": "Product type"
+      },
+      "vehicle_image_url": {
+        "name": "Vehicle image URL"
+      },
+      "cycling_daily": {
+        "name": "Daily riding mileage"
+      },
+      "cycling_weekly": {
+        "name": "Weekly riding mileage"
+      },
+      "cycling_monthly": {
+        "name": "Monthly riding mileage"
+      },
+      "is_acc_on": {
+        "name": "ACC power status"
+      },
+      "is_fortification_on": {
+        "name": "Alarm armed status"
+      },
+      "head_light_status": {
+        "name": "Headlight status"
+      },
+      "is_cushion_lock_on": {
+        "name": "Seat lock status"
+      },
+      "battery_cang_lock": {
+        "name": "Battery compartment lock"
+      },
+      "alarm_sound_status": {
+        "name": "Alarm sound status"
+      },
+      "low_power_mode_value": {
+        "name": "Low power mode"
+      },
+      "cycling_model": {
+        "name": "Riding mode"
+      },
+      "battery_range": {
+        "name": "Battery range"
+      },
+      "charging_time": {
+        "name": "Charging time"
+      },
+      "shaking_value": {
+        "name": "Shaking value"
+      },
+      "location_type": {
+        "name": "Location type"
+      },
+      "gps_status": {
+        "name": "GPS status"
+      },
+      "gsm_status": {
+        "name": "GSM status"
+      },
+      "last_gps_time": {
+        "name": "Last GPS time"
+      },
+      "last_info_time": {
+        "name": "Last info time"
+      },
+      "estimated_mileage_ratio": {
+        "name": "Estimated mileage ratio"
+      },
+      "new_estimated_mileage_ratio": {
+        "name": "New estimated mileage ratio"
+      },
+      "battery_fault_count_a": {
+        "name": "Battery compartment A fault count"
+      },
+      "battery_fault_count_b": {
+        "name": "Battery compartment B fault count"
+      },
+      "battery_health_a": {
+        "name": "Battery compartment A health result"
+      },
+      "battery_health_b": {
+        "name": "Battery compartment B health result"
+      },
+      "last_track_type": {
+        "name": "Last ride type"
+      },
+      "last_track_date": {
+        "name": "Last ride date"
+      },
+      "last_track_power_consumption": {
+        "name": "Last ride power consumption"
+      },
+      "last_track_meet_count": {
+        "name": "Last ride meet count"
+      },
+      "last_track_track_category": {
+        "name": "Last ride category"
+      },
+      "last_track_mileage": {
+        "name": "Last mileage record"
       }
     },
     "camera": {

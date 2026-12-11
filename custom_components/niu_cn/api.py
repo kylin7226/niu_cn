@@ -13,7 +13,9 @@ from .const import (
     API_BASE_URL,
     APP_ID,
     APP_VERSION,
+    BATTERY_HEALTH_API_URI,
     CLIENT_IDENTIFIER,
+    CYCLING_STATISTICS_API_URI,
     LANGUAGE,
     LOGIN_URI,
     MOTOINFO_ALL_API_URI,
@@ -24,6 +26,7 @@ from .const import (
     TIMEZONE,
     TIRE_STATUS_API_URI,
     TRACK_LIST_API_URI,
+    VEHICLE_IMAGE_HOSTS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -229,6 +232,26 @@ class NiuAPI:
             params={"sn": sn},
         )
 
+    def get_battery_health(self, sn: str, token: str) -> dict[str, Any]:
+        return self._request(
+            "GET",
+            self.api_base_url + BATTERY_HEALTH_API_URI,
+            token=token,
+            ua=self._ua_full,
+            params={"sn": sn},
+        )
+
+    def get_cycling_statistics(
+        self, sn: str, token: str, sortby: int
+    ) -> dict[str, Any]:
+        return self._request(
+            "GET",
+            self.api_base_url + CYCLING_STATISTICS_API_URI,
+            token=token,
+            ua=self._ua_full,
+            params={"sn": sn, "sortby": sortby},
+        )
+
     @staticmethod
     def has_second_battery(battery_data: dict[str, Any] | None) -> bool:
         try:
@@ -244,6 +267,48 @@ class NiuAPI:
             return battery_data["data"]["batteries"][f"compartment{compartment}"].get(field)
         except (KeyError, TypeError):
             return None
+
+    @staticmethod
+    def has_health_second_battery(health_data: dict[str, Any] | None) -> bool:
+        if not isinstance(health_data, dict):
+            return False
+        if health_data.get("data", {}).get("isDoubleBattery") is True:
+            return True
+        try:
+            return "compartmentB" in health_data["data"]["batteries"]
+        except (KeyError, TypeError):
+            return False
+
+    @staticmethod
+    def get_health_compartment_data(
+        health_data: dict[str, Any] | None, compartment: str, field: str
+    ) -> Any:
+        try:
+            battery = health_data["data"]["batteries"][f"compartment{compartment}"]
+        except (KeyError, TypeError):
+            return None
+        if field == "fault_count":
+            faults = battery.get("faults")
+            return len(faults) if isinstance(faults, list) else None
+        if field == "health_result":
+            records = battery.get("healthRecords")
+            if isinstance(records, list) and records and isinstance(records[0], dict):
+                return records[0].get("result")
+            return None
+        return battery.get(field)
+
+    @staticmethod
+    def safe_vehicle_image_url(url: Any) -> str | None:
+        if not isinstance(url, str) or not url:
+            return None
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or host not in VEHICLE_IMAGE_HOSTS:
+            return None
+        lowered = f"{parsed.netloc}{parsed.path}".lower()
+        if "-fk" in lowered or "/overseas" in lowered:
+            return None
+        return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, parsed.query, ""))
 
     @staticmethod
     def rewrite_thumb_url(url: str | None) -> str | None:

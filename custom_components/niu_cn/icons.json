@@ -1,43 +1,215 @@
 {
   "entity": {
     "sensor": {
-      "battery_charge": {"default": "mdi:battery-charging-50"},
-      "is_connected": {"default": "mdi:connection"},
-      "times_charged": {"default": "mdi:battery-charging-wireless"},
-      "temp_descr": {"default": "mdi:thermometer-alert"},
-      "temperature": {"default": "mdi:thermometer"},
-      "battery_grade": {"default": "mdi:car-battery"},
-      "current_speed": {"default": "mdi:speedometer"},
-      "scooter_connected": {"default": "mdi:motorbike-electric"},
-      "is_charging": {"default": "mdi:battery-charging"},
-      "is_locked": {"default": "mdi:lock"},
-      "time_left": {"default": "mdi:av-timer"},
-      "estimated_mileage": {"default": "mdi:map-marker-distance"},
-      "centre_ctrl_batt": {"default": "mdi:car-cruise-control"},
-      "hdp": {"default": "mdi:map-marker"},
-      "long": {"default": "mdi:map-marker"},
-      "lat": {"default": "mdi:map-marker"},
-      "distance": {"default": "mdi:map-marker-distance"},
-      "riding_time": {"default": "mdi:map-clock"},
-      "total_mileage": {"default": "mdi:map-marker-distance"},
-      "bind_days_count": {"default": "mdi:calendar-today"},
-      "last_track_start_time": {"default": "mdi:clock-start"},
-      "last_track_end_time": {"default": "mdi:clock-end"},
-      "last_track_distance": {"default": "mdi:map-marker-distance"},
-      "last_track_average_speed": {"default": "mdi:speedometer"},
-      "last_track_riding_time": {"default": "mdi:timelapse"},
-      "last_track_thumb": {"default": "mdi:map"},
-      "battery_charge_a": {"default": "mdi:battery-charging-50"},
-      "battery_charge_b": {"default": "mdi:battery-charging-50"},
-      "battery_grade_a": {"default": "mdi:car-battery"},
-      "battery_grade_b": {"default": "mdi:car-battery"},
-      "tire_pressure_front": {"default": "mdi:tire"},
-      "tire_pressure_rear": {"default": "mdi:tire"},
-      "tire_temperature_front": {"default": "mdi:thermometer"},
-      "tire_temperature_rear": {"default": "mdi:thermometer"}
+      "battery_charge": {
+        "default": "mdi:battery-charging-50"
+      },
+      "is_connected": {
+        "default": "mdi:connection"
+      },
+      "times_charged": {
+        "default": "mdi:battery-charging-wireless"
+      },
+      "temp_descr": {
+        "default": "mdi:thermometer-alert"
+      },
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "battery_grade": {
+        "default": "mdi:car-battery"
+      },
+      "current_speed": {
+        "default": "mdi:speedometer"
+      },
+      "scooter_connected": {
+        "default": "mdi:motorbike-electric"
+      },
+      "is_charging": {
+        "default": "mdi:battery-charging"
+      },
+      "is_locked": {
+        "default": "mdi:lock"
+      },
+      "time_left": {
+        "default": "mdi:av-timer"
+      },
+      "estimated_mileage": {
+        "default": "mdi:map-marker-distance"
+      },
+      "centre_ctrl_batt": {
+        "default": "mdi:car-cruise-control"
+      },
+      "hdp": {
+        "default": "mdi:map-marker"
+      },
+      "long": {
+        "default": "mdi:map-marker"
+      },
+      "lat": {
+        "default": "mdi:map-marker"
+      },
+      "distance": {
+        "default": "mdi:map-marker-distance"
+      },
+      "riding_time": {
+        "default": "mdi:map-clock"
+      },
+      "total_mileage": {
+        "default": "mdi:map-marker-distance"
+      },
+      "bind_days_count": {
+        "default": "mdi:calendar-today"
+      },
+      "last_track_start_time": {
+        "default": "mdi:clock-start"
+      },
+      "last_track_end_time": {
+        "default": "mdi:clock-end"
+      },
+      "last_track_distance": {
+        "default": "mdi:map-marker-distance"
+      },
+      "last_track_average_speed": {
+        "default": "mdi:speedometer"
+      },
+      "last_track_riding_time": {
+        "default": "mdi:timelapse"
+      },
+      "last_track_thumb": {
+        "default": "mdi:map"
+      },
+      "battery_charge_a": {
+        "default": "mdi:battery-charging-50"
+      },
+      "battery_charge_b": {
+        "default": "mdi:battery-charging-50"
+      },
+      "battery_grade_a": {
+        "default": "mdi:car-battery"
+      },
+      "battery_grade_b": {
+        "default": "mdi:car-battery"
+      },
+      "tire_pressure_front": {
+        "default": "mdi:tire"
+      },
+      "tire_pressure_rear": {
+        "default": "mdi:tire"
+      },
+      "tire_temperature_front": {
+        "default": "mdi:thermometer"
+      },
+      "tire_temperature_rear": {
+        "default": "mdi:thermometer"
+      },
+      "sku_name": {
+        "default": "mdi:scooter"
+      },
+      "product_type": {
+        "default": "mdi:tag"
+      },
+      "vehicle_image_url": {
+        "default": "mdi:image"
+      },
+      "cycling_daily": {
+        "default": "mdi:calendar-today"
+      },
+      "cycling_weekly": {
+        "default": "mdi:calendar-week"
+      },
+      "cycling_monthly": {
+        "default": "mdi:calendar-month"
+      },
+      "is_acc_on": {
+        "default": "mdi:power"
+      },
+      "is_fortification_on": {
+        "default": "mdi:shield-lock"
+      },
+      "head_light_status": {
+        "default": "mdi:car-light-high"
+      },
+      "is_cushion_lock_on": {
+        "default": "mdi:lock"
+      },
+      "battery_cang_lock": {
+        "default": "mdi:battery-lock"
+      },
+      "alarm_sound_status": {
+        "default": "mdi:alarm"
+      },
+      "low_power_mode_value": {
+        "default": "mdi:battery-arrow-down"
+      },
+      "cycling_model": {
+        "default": "mdi:bike"
+      },
+      "battery_range": {
+        "default": "mdi:map-marker-distance"
+      },
+      "charging_time": {
+        "default": "mdi:clock-outline"
+      },
+      "shaking_value": {
+        "default": "mdi:vibrate"
+      },
+      "location_type": {
+        "default": "mdi:crosshairs-gps"
+      },
+      "gps_status": {
+        "default": "mdi:satellite"
+      },
+      "gsm_status": {
+        "default": "mdi:cellphone-wireless"
+      },
+      "last_gps_time": {
+        "default": "mdi:clock-end"
+      },
+      "last_info_time": {
+        "default": "mdi:clock-end"
+      },
+      "estimated_mileage_ratio": {
+        "default": "mdi:percent"
+      },
+      "new_estimated_mileage_ratio": {
+        "default": "mdi:percent"
+      },
+      "battery_fault_count_a": {
+        "default": "mdi:alert-circle"
+      },
+      "battery_fault_count_b": {
+        "default": "mdi:alert-circle"
+      },
+      "battery_health_a": {
+        "default": "mdi:heart-pulse"
+      },
+      "battery_health_b": {
+        "default": "mdi:heart-pulse"
+      },
+      "last_track_type": {
+        "default": "mdi:tag"
+      },
+      "last_track_date": {
+        "default": "mdi:calendar"
+      },
+      "last_track_power_consumption": {
+        "default": "mdi:flash"
+      },
+      "last_track_meet_count": {
+        "default": "mdi:account-multiple"
+      },
+      "last_track_track_category": {
+        "default": "mdi:shape"
+      },
+      "last_track_mileage": {
+        "default": "mdi:map-marker-distance"
+      }
     },
     "camera": {
-      "last_track": {"default": "mdi:camera"}
+      "last_track": {
+        "default": "mdi:camera"
+      }
     }
   }
 }

@@ -149,7 +149,12 @@ class TestCoordinator(unittest.TestCase):
 
     def test_request_groups(self) -> None:
         coordinator = make_coordinator(
-            {CONF_MONITORED_VARIABLES: ["battery_charge", "current_speed", "total_mileage"]}
+            {
+                CONF_MONITORED_VARIABLES: [
+                    "battery_charge", "current_speed", "total_mileage",
+                    "battery_health_a", "cycling_daily",
+                ]
+            }
         )
         called = []
 
@@ -157,15 +162,19 @@ class TestCoordinator(unittest.TestCase):
             called.append(name)
 
         coordinator._update_battery = lambda: record("battery")
+        coordinator._update_health = lambda: record("health")
         coordinator._update_motor = lambda: record("motor")
         coordinator._update_overall = lambda: record("overall")
+        coordinator._update_cycling = lambda: record("cycling")
         coordinator._update_track = lambda: record("track")
         coordinator._update_tire = lambda: record("tire")
 
         asyncio.run(coordinator._fetch_all())
         self.assertIn("battery", called)
+        self.assertIn("health", called)
         self.assertIn("motor", called)
         self.assertIn("overall", called)
+        self.assertIn("cycling", called)
         self.assertIn("track", called)
         self.assertNotIn("tire", called)
 

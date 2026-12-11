@@ -18,10 +18,11 @@ class NiuEntity(CoordinatorEntity):
         sn = coordinator.sn or ""
         suffix = sn[-4:] if sn else "未知"
         name = coordinator.scooter_name or f"小牛电动车 {suffix}"
+        model = getattr(coordinator, "sku_name", None) or "国内服电动车"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, sn)} if sn else set(),
             name=name,
             manufacturer="NIU",
-            model="国内服电动车",
+            model=model,
             configuration_url="https://account.niu.com",
         )

@@ -145,6 +145,14 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
             "title": f"小牛电动车 - {vehicle.get('scooter_name') or sn_id[-4:]}",
             "sn_id": sn_id,
             "scooter_name": vehicle.get("scooter_name"),
+            "sku_name": vehicle.get("sku_name"),
+            "product_type": vehicle.get("product_type"),
+            "vehicle_image_url": api.safe_vehicle_image_url(
+                vehicle.get("index_scooter_img")
+            ),
+            "vehicle_image_url_dark": api.safe_vehicle_image_url(
+                vehicle.get("index_scooter_img_dark")
+            ),
             "scooter_id": scooter_id,
         }
     except NiuAuthError as err:
@@ -214,6 +222,10 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_TPMS_ENABLED: bool(user_input.get(CONF_TPMS_ENABLED, False)),
                     "sn_id": sn_id,
                     "scooter_name": self._input_data.get("scooter_name"),
+                    "sku_name": self._input_data.get("sku_name"),
+                    "product_type": self._input_data.get("product_type"),
+                    "vehicle_image_url": self._input_data.get("vehicle_image_url"),
+                    "vehicle_image_url_dark": self._input_data.get("vehicle_image_url_dark"),
                 }
                 return self.async_create_entry(title=self._input_data["title"], data=data)
         return self.async_show_form(
@@ -225,7 +237,6 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
-                user_input[CONF_SCOOTER_ID] = get_conf(entry, CONF_SCOOTER_ID, 0)
                 info = await validate_input(self.hass, user_input)
                 self._input_data = {**entry.data, **user_input, **info}
                 return await self.async_step_reconfigure_sensors()
@@ -251,6 +262,7 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             selected = user_input.get(CONF_MONITORED_VARIABLES, [])
             interval = user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            tpms_enabled = bool(user_input.get(CONF_TPMS_ENABLED, DEFAULT_TPMS_ENABLED))
             if error := _validate_sensors(selected):
                 errors["base"] = error
             elif not _validate_interval(interval):
@@ -260,14 +272,28 @@ class NiuConfigFlow(ConfigFlow, domain=DOMAIN):
                     **entry.data,
                     CONF_USERNAME: self._input_data[CONF_USERNAME],
                     CONF_PASSWORD: self._input_data[CONF_PASSWORD],
+                    CONF_SCOOTER_ID: int(self._input_data.get(CONF_SCOOTER_ID, 0)),
                     CONF_MONITORED_VARIABLES: selected,
                     CONF_SCAN_INTERVAL: clamp_interval(interval),
-                    CONF_TPMS_ENABLED: bool(user_input.get(CONF_TPMS_ENABLED, False)),
+                    CONF_TPMS_ENABLED: tpms_enabled,
                     "sn_id": self._input_data["sn_id"],
                     "scooter_name": self._input_data.get("scooter_name"),
+                    "sku_name": self._input_data.get("sku_name"),
+                    "product_type": self._input_data.get("product_type"),
+                    "vehicle_image_url": self._input_data.get("vehicle_image_url"),
+                    "vehicle_image_url_dark": self._input_data.get("vehicle_image_url_dark"),
+                }
+                options = {
+                    CONF_MONITORED_VARIABLES: selected,
+                    CONF_SCAN_INTERVAL: clamp_interval(interval),
+                    CONF_TPMS_ENABLED: tpms_enabled,
                 }
                 return self.async_update_reload_and_abort(
-                    entry, data=data, reason="reconfigure_successful"
+                    entry,
+                    data=data,
+                    options=options,
+                    title=self._input_data["title"],
+                    reason="reconfigure_successful",
                 )
         return self.async_show_form(
             step_id="reconfigure_sensors",

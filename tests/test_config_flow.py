@@ -9,8 +9,11 @@ from custom_components.niu_cn import config_flow
 from custom_components.niu_cn.config_flow import NiuConfigFlow, NiuOptionsFlowHandler
 from custom_components.niu_cn.const import (
     CONF_MONITORED_VARIABLES,
+    CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
+    CONF_SCOOTER_ID,
     CONF_TPMS_ENABLED,
+    CONF_USERNAME,
     get_conf,
 )
 from tests.niu_stubs import install
@@ -23,7 +26,11 @@ async def _valid_input(hass, data):
         "title": "小牛电动车 - 测试车",
         "sn_id": "SN0001",
         "scooter_name": "测试车",
-        "scooter_id": 0,
+        "sku_name": "MT 动力版 活力橙",
+        "product_type": "native",
+        "vehicle_image_url": "https://img.niucache.com/tsp/test.png",
+        "vehicle_image_url_dark": None,
+        "scooter_id": data.get(CONF_SCOOTER_ID, 0),
     }
 
 
@@ -63,6 +70,12 @@ class TestConfigFlow(unittest.TestCase):
         self.assertEqual(flow.context["unique_id"], "SN0001")
         self.assertEqual(result["type"], "create_entry")
         self.assertFalse(result["data"][CONF_TPMS_ENABLED])
+        self.assertEqual(result["data"]["sku_name"], "MT 动力版 活力橙")
+        self.assertEqual(result["data"]["product_type"], "native")
+        self.assertEqual(
+            result["data"]["vehicle_image_url"],
+            "https://img.niucache.com/tsp/test.png",
+        )
 
     def test_invalid_scooter_id_error(self) -> None:
         async def invalid(hass, data):
@@ -76,6 +89,70 @@ class TestConfigFlow(unittest.TestCase):
                 flow.async_step_user({"username": "user", "password": "pwd", "scooter_id": 9})
             )
         self.assertEqual(result["errors"]["base"], "invalid_scooter_id")
+
+    def test_reconfigure_updates_options_and_title(self) -> None:
+        entry = types.SimpleNamespace(
+            entry_id="entry-1",
+            data={
+                CONF_USERNAME: "user",
+                CONF_PASSWORD: "pwd",
+                CONF_SCOOTER_ID: 0,
+                CONF_MONITORED_VARIABLES: ["current_speed"],
+                CONF_SCAN_INTERVAL: 300,
+                CONF_TPMS_ENABLED: False,
+            },
+            options={
+                CONF_MONITORED_VARIABLES: ["current_speed"],
+                CONF_SCAN_INTERVAL: 300,
+                CONF_TPMS_ENABLED: False,
+            },
+        )
+        seen: dict[str, object] = {}
+
+        async def validate(hass, data):
+            seen.update(data)
+            return await _valid_input(hass, data)
+
+        flow = NiuConfigFlow()
+        flow.hass = types.SimpleNamespace(
+            config_entries=types.SimpleNamespace(async_get_entry=lambda _: entry)
+        )
+        flow.context = {"entry_id": entry.entry_id}
+
+        with patch.object(config_flow, "validate_input", new=validate):
+            form = asyncio.run(
+                flow.async_step_reconfigure(
+                    {
+                        CONF_USERNAME: "user",
+                        CONF_PASSWORD: "pwd",
+                        CONF_SCOOTER_ID: 1,
+                    }
+                )
+            )
+            result = asyncio.run(
+                flow.async_step_reconfigure_sensors(
+                    {
+                        CONF_MONITORED_VARIABLES: ["battery_charge"],
+                        CONF_SCAN_INTERVAL: 600,
+                        CONF_TPMS_ENABLED: True,
+                    }
+                )
+            )
+
+        self.assertEqual(form["step_id"], "reconfigure_sensors")
+        self.assertEqual(seen[CONF_SCOOTER_ID], 1)
+        self.assertEqual(result["type"], "abort")
+        self.assertEqual(
+            result["options"],
+            {
+                CONF_MONITORED_VARIABLES: ["battery_charge"],
+                CONF_SCAN_INTERVAL: 600,
+                CONF_TPMS_ENABLED: True,
+            },
+        )
+        self.assertEqual(result["data"][CONF_SCOOTER_ID], 1)
+        self.assertEqual(result["data"]["sn_id"], "SN0001")
+        self.assertEqual(result["title"], "小牛电动车 - 测试车")
 
     def test_options_override_and_defaults(self) -> None:
         entry = types.SimpleNamespace(

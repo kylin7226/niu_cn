@@ -20,20 +20,25 @@ from homeassistant.helpers.typing import StateType
 from .const import (
     CONF_MONITORED_VARIABLES,
     CONF_TPMS_ENABLED,
+    CYCLING_SORTBY,
     DEFAULT_MONITORED_VARIABLES,
     DEFAULT_TPMS_ENABLED,
+    SENSOR_NAMES_ZH,
     SENSOR_TYPE_BATTERY_A,
     SENSOR_TYPE_BATTERY_B,
+    SENSOR_TYPE_CYCLING,
     SENSOR_TYPE_DIST,
+    SENSOR_TYPE_HEALTH_A,
+    SENSOR_TYPE_HEALTH_B,
     SENSOR_TYPE_MOTO,
     SENSOR_TYPE_OVERALL,
     SENSOR_TYPE_POS,
     SENSOR_TYPE_TIRE,
     SENSOR_TYPE_TRACK,
-    SENSOR_NAMES_ZH,
+    SENSOR_TYPE_VEHICLE,
     get_conf,
 )
-from .coordinator import NiuDataCoordinator
+from .coordinator import NiuDataCoordinator, as_float, format_timestamp
 from .entity import NiuEntity
 
 _PI = 3.1415926535897932384626
@@ -118,11 +123,41 @@ def _tire_value(field: str, normalizer: Callable[[Any], StateType]) -> Callable[
     return value_fn
 
 
+def _numeric_value(sensor_type: str, field: str) -> Callable[[NiuDataCoordinator], StateType]:
+    def value_fn(coordinator: NiuDataCoordinator) -> StateType:
+        return as_float(coordinator.get_data_by_type(sensor_type, field))
+    return value_fn
+
+
+def _timestamp_value(sensor_type: str, field: str) -> Callable[[NiuDataCoordinator], StateType]:
+    def value_fn(coordinator: NiuDataCoordinator) -> StateType:
+        return format_timestamp(coordinator.get_data_by_type(sensor_type, field))
+    return value_fn
+
+
+def _cycling_value(key: str) -> Callable[[NiuDataCoordinator], StateType]:
+    return lambda coordinator: coordinator.get_cycling_data(CYCLING_SORTBY[key], "mileage")
+
+
+def _cycling_attributes(key: str) -> Callable[[NiuDataCoordinator], dict[str, Any] | None]:
+    return lambda coordinator: coordinator.get_cycling_attributes(CYCLING_SORTBY[key])
+
+
+def _health_attributes(compartment: str) -> Callable[[NiuDataCoordinator], dict[str, Any] | None]:
+    return lambda coordinator: coordinator.get_health_attributes(compartment)
+
+
+def _vehicle_image_attributes(coordinator: NiuDataCoordinator) -> dict[str, Any] | None:
+    dark = coordinator.get_vehicle_data("vehicle_image_url_dark")
+    return {"dark_image_url": dark} if dark else None
+
+
 @dataclass(frozen=True, kw_only=True)
 class NiuSensorDescription(SensorEntityDescription):
     sensor_type: str
     field: str
     value_fn: Callable[[NiuDataCoordinator], StateType] | None = None
+    attributes_fn: Callable[[NiuDataCoordinator], dict[str, Any] | None] | None = None
 
 
 def _desc(
@@ -135,6 +170,7 @@ def _desc(
     state_class: SensorStateClass | None = None,
     icon: str | None = None,
     value_fn: Callable[[NiuDataCoordinator], StateType] | None = None,
+    attributes_fn: Callable[[NiuDataCoordinator], dict[str, Any] | None] | None = None,
 ) -> NiuSensorDescription:
     return NiuSensorDescription(
         key=key,
@@ -146,21 +182,22 @@ def _desc(
         state_class=state_class,
         icon=icon,
         value_fn=value_fn,
+        attributes_fn=attributes_fn,
     )
 
 
 SENSOR_DEFINITIONS: tuple[NiuSensorDescription, ...] = (
     _desc("battery_charge", field="batteryCharging", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:battery-charging-50"),
     _desc("is_connected", field="isConnected", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:connection"),
-    _desc("times_charged", field="chargedTimes", sensor_type=SENSOR_TYPE_BATTERY_A, state_class=SensorStateClass.TOTAL, icon="mdi:battery-charging-wireless"),
+    _desc("times_charged", field="chargedTimes", sensor_type=SENSOR_TYPE_BATTERY_A, state_class=SensorStateClass.TOTAL, icon="mdi:battery-charging-wireless", value_fn=_numeric_value(SENSOR_TYPE_BATTERY_A, "chargedTimes")),
     _desc("temp_descr", field="temperatureDesc", sensor_type=SENSOR_TYPE_BATTERY_A, icon="mdi:thermometer-alert"),
     _desc("temperature", field="temperature", sensor_type=SENSOR_TYPE_BATTERY_A, unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer"),
-    _desc("battery_grade", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery"),
+    _desc("battery_grade", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery", value_fn=_numeric_value(SENSOR_TYPE_BATTERY_A, "gradeBattery")),
     _desc("current_speed", field="nowSpeed", sensor_type=SENSOR_TYPE_MOTO, unit="km/h", state_class=SensorStateClass.MEASUREMENT, icon="mdi:speedometer"),
     _desc("scooter_connected", field="isConnected", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:motorbike-electric"),
     _desc("is_charging", field="isCharging", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:battery-charging"),
     _desc("is_locked", field="lockStatus", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:lock"),
-    _desc("time_left", field="leftTime", sensor_type=SENSOR_TYPE_MOTO, unit="h", state_class=SensorStateClass.MEASUREMENT, icon="mdi:av-timer"),
+    _desc("time_left", field="leftTime", sensor_type=SENSOR_TYPE_MOTO, unit="h", state_class=SensorStateClass.MEASUREMENT, icon="mdi:av-timer", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "leftTime")),
     _desc("estimated_mileage", field="estimatedMileage", sensor_type=SENSOR_TYPE_MOTO, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:map-marker-distance"),
     _desc("centre_ctrl_batt", field="centreCtrlBattery", sensor_type=SENSOR_TYPE_MOTO, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-cruise-control"),
     _desc("hdp", field="hdop", sensor_type=SENSOR_TYPE_MOTO, state_class=SensorStateClass.MEASUREMENT, icon="mdi:map-marker"),
@@ -178,12 +215,46 @@ SENSOR_DEFINITIONS: tuple[NiuSensorDescription, ...] = (
     _desc("last_track_thumb", field="track_thumb", sensor_type=SENSOR_TYPE_TRACK, icon="mdi:map"),
     _desc("battery_charge_a", field="batteryCharging", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:battery-charging-50"),
     _desc("battery_charge_b", field="batteryCharging", sensor_type=SENSOR_TYPE_BATTERY_B, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:battery-charging-50"),
-    _desc("battery_grade_a", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery"),
-    _desc("battery_grade_b", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_B, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery"),
+    _desc("battery_grade_a", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_A, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery", value_fn=_numeric_value(SENSOR_TYPE_BATTERY_A, "gradeBattery")),
+    _desc("battery_grade_b", field="gradeBattery", sensor_type=SENSOR_TYPE_BATTERY_B, unit="%", device_class=SensorDeviceClass.BATTERY, state_class=SensorStateClass.MEASUREMENT, icon="mdi:car-battery", value_fn=_numeric_value(SENSOR_TYPE_BATTERY_B, "gradeBattery")),
     _desc("tire_pressure_front", field="pressure_front", sensor_type=SENSOR_TYPE_TIRE, unit="kPa", state_class=SensorStateClass.MEASUREMENT, icon="mdi:tire", value_fn=_tire_value("pressure_front", normalize_pressure)),
     _desc("tire_pressure_rear", field="pressure_rear", sensor_type=SENSOR_TYPE_TIRE, unit="kPa", state_class=SensorStateClass.MEASUREMENT, icon="mdi:tire", value_fn=_tire_value("pressure_rear", normalize_pressure)),
     _desc("tire_temperature_front", field="temperature_front", sensor_type=SENSOR_TYPE_TIRE, unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer", value_fn=_tire_value("temperature_front", normalize_temperature)),
     _desc("tire_temperature_rear", field="temperature_rear", sensor_type=SENSOR_TYPE_TIRE, unit="°C", device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, icon="mdi:thermometer", value_fn=_tire_value("temperature_rear", normalize_temperature)),
+    _desc("sku_name", field="sku_name", sensor_type=SENSOR_TYPE_VEHICLE, icon="mdi:scooter"),
+    _desc("product_type", field="product_type", sensor_type=SENSOR_TYPE_VEHICLE, icon="mdi:tag"),
+    _desc("vehicle_image_url", field="vehicle_image_url", sensor_type=SENSOR_TYPE_VEHICLE, icon="mdi:image", attributes_fn=_vehicle_image_attributes),
+    _desc("cycling_daily", field="cycling_daily", sensor_type=SENSOR_TYPE_CYCLING, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:calendar-today", value_fn=_cycling_value("cycling_daily"), attributes_fn=_cycling_attributes("cycling_daily")),
+    _desc("cycling_weekly", field="cycling_weekly", sensor_type=SENSOR_TYPE_CYCLING, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:calendar-week", value_fn=_cycling_value("cycling_weekly"), attributes_fn=_cycling_attributes("cycling_weekly")),
+    _desc("cycling_monthly", field="cycling_monthly", sensor_type=SENSOR_TYPE_CYCLING, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:calendar-month", value_fn=_cycling_value("cycling_monthly"), attributes_fn=_cycling_attributes("cycling_monthly")),
+    _desc("is_acc_on", field="isAccOn", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:power"),
+    _desc("is_fortification_on", field="isFortificationOn", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:shield-lock"),
+    _desc("head_light_status", field="head_light_status", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:car-light-high"),
+    _desc("is_cushion_lock_on", field="is_cushion_lock_on", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:lock"),
+    _desc("battery_cang_lock", field="battery_cang_lock", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:battery-lock"),
+    _desc("alarm_sound_status", field="alarm_sound_status", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:alarm"),
+    _desc("low_power_mode_value", field="low_power_mode_value", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:battery-arrow-down"),
+    _desc("cycling_model", field="cycling_model", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:bike"),
+    _desc("battery_range", field="battery_range", sensor_type=SENSOR_TYPE_MOTO, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:map-marker-distance", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "battery_range")),
+    _desc("charging_time", field="charging_time", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:clock-outline"),
+    _desc("shaking_value", field="shakingValue", sensor_type=SENSOR_TYPE_MOTO, state_class=SensorStateClass.MEASUREMENT, icon="mdi:vibrate", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "shakingValue")),
+    _desc("location_type", field="locationType", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:crosshairs-gps", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "locationType")),
+    _desc("gps_status", field="gps", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:satellite", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "gps")),
+    _desc("gsm_status", field="gsm", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:cellphone-wireless", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "gsm")),
+    _desc("last_gps_time", field="gpsTimestamp", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:clock-end", value_fn=_timestamp_value(SENSOR_TYPE_MOTO, "gpsTimestamp")),
+    _desc("last_info_time", field="infoTimestamp", sensor_type=SENSOR_TYPE_MOTO, icon="mdi:clock-end", value_fn=_timestamp_value(SENSOR_TYPE_MOTO, "infoTimestamp")),
+    _desc("estimated_mileage_ratio", field="estimatedMileageRatio", sensor_type=SENSOR_TYPE_MOTO, unit="%", state_class=SensorStateClass.MEASUREMENT, icon="mdi:percent", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "estimatedMileageRatio")),
+    _desc("new_estimated_mileage_ratio", field="newEstimatedMileageRatio", sensor_type=SENSOR_TYPE_MOTO, unit="%", state_class=SensorStateClass.MEASUREMENT, icon="mdi:percent", value_fn=_numeric_value(SENSOR_TYPE_MOTO, "newEstimatedMileageRatio")),
+    _desc("battery_fault_count_a", field="fault_count", sensor_type=SENSOR_TYPE_HEALTH_A, state_class=SensorStateClass.MEASUREMENT, icon="mdi:alert-circle", attributes_fn=_health_attributes("A")),
+    _desc("battery_fault_count_b", field="fault_count", sensor_type=SENSOR_TYPE_HEALTH_B, state_class=SensorStateClass.MEASUREMENT, icon="mdi:alert-circle", attributes_fn=_health_attributes("B")),
+    _desc("battery_health_a", field="health_result", sensor_type=SENSOR_TYPE_HEALTH_A, icon="mdi:heart-pulse", attributes_fn=_health_attributes("A")),
+    _desc("battery_health_b", field="health_result", sensor_type=SENSOR_TYPE_HEALTH_B, icon="mdi:heart-pulse", attributes_fn=_health_attributes("B")),
+    _desc("last_track_type", field="type", sensor_type=SENSOR_TYPE_TRACK, icon="mdi:tag"),
+    _desc("last_track_date", field="date", sensor_type=SENSOR_TYPE_TRACK, icon="mdi:calendar"),
+    _desc("last_track_power_consumption", field="power_consumption", sensor_type=SENSOR_TYPE_TRACK, state_class=SensorStateClass.MEASUREMENT, icon="mdi:flash", value_fn=_numeric_value(SENSOR_TYPE_TRACK, "power_consumption")),
+    _desc("last_track_meet_count", field="meet_count", sensor_type=SENSOR_TYPE_TRACK, state_class=SensorStateClass.MEASUREMENT, icon="mdi:account-multiple", value_fn=_numeric_value(SENSOR_TYPE_TRACK, "meet_count")),
+    _desc("last_track_track_category", field="trackCategory", sensor_type=SENSOR_TYPE_TRACK, icon="mdi:shape", value_fn=_numeric_value(SENSOR_TYPE_TRACK, "trackCategory")),
+    _desc("last_track_mileage", field="track_mileage", sensor_type=SENSOR_TYPE_TRACK, unit="km", state_class=SensorStateClass.MEASUREMENT, icon="mdi:map-marker-distance", value_fn=lambda coordinator: coordinator.get_track_mileage_data(), attributes_fn=lambda coordinator: coordinator.get_track_mileage_attributes()),
 )
 
 _DESCRIPTIONS = {description.key: description for description in SENSOR_DEFINITIONS}
@@ -232,25 +303,25 @@ class NiuSensor(NiuEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        if self.entity_description.key != "is_connected":
-            return None
-        lng = self.coordinator.get_position_data("lng")
-        lat = self.coordinator.get_position_data("lat")
-        attributes: dict[str, Any] = {}
-        try:
-            if lng and lat:
-                wgs_lng, wgs_lat = gcj02_to_wgs84(float(lng), float(lat))
-                attributes["latitude"] = wgs_lat
-                attributes["longitude"] = wgs_lng
-        except (TypeError, ValueError):
-            pass
-        attributes.update(
-            {
-                "bms_id": self.coordinator.get_battery_data("bmsId"),
-                "bms_id_b": self.coordinator.get_battery_data("bmsId", "B"),
-                "gsm": self.coordinator.get_motor_data("gsm"),
-                "gps": self.coordinator.get_motor_data("gps"),
-                "time": self.coordinator.get_distance_data("time"),
-            }
-        )
-        return attributes
+        attributes_fn = self.entity_description.attributes_fn
+        attributes = dict(attributes_fn(self.coordinator) or {}) if attributes_fn else {}
+        if self.entity_description.key == "is_connected":
+            lng = self.coordinator.get_position_data("lng")
+            lat = self.coordinator.get_position_data("lat")
+            try:
+                if lng and lat:
+                    wgs_lng, wgs_lat = gcj02_to_wgs84(float(lng), float(lat))
+                    attributes["latitude"] = wgs_lat
+                    attributes["longitude"] = wgs_lng
+            except (TypeError, ValueError):
+                pass
+            attributes.update(
+                {
+                    "bms_id": self.coordinator.get_battery_data("bmsId"),
+                    "bms_id_b": self.coordinator.get_battery_data("bmsId", "B"),
+                    "gsm": self.coordinator.get_motor_data("gsm"),
+                    "gps": self.coordinator.get_motor_data("gps"),
+                    "time": self.coordinator.get_distance_data("time"),
+                }
+            )
+        return attributes or None

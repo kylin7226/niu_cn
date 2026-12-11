@@ -31,7 +31,7 @@ class TestTranslations(unittest.TestCase):
     def test_all_entity_names_present(self) -> None:
         strings = load(COMPONENT / "strings.json")
         names = strings["entity"]["sensor"]
-        self.assertEqual(len(names), 34)
+        self.assertEqual(len(names), 68)
         self.assertIn("last_track", strings["entity"]["camera"])
         self.assertIn("scooter", strings["entity"]["device"])
 

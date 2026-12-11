@@ -114,7 +114,41 @@
         "tire_pressure_front": "前轮胎压",
         "tire_pressure_rear": "后轮胎压",
         "tire_temperature_front": "前胎温度",
-        "tire_temperature_rear": "后胎温度"
+        "tire_temperature_rear": "后胎温度",
+        "sku_name": "车型名称",
+        "product_type": "产品类型",
+        "vehicle_image_url": "车辆图片地址",
+        "cycling_daily": "今日骑行里程",
+        "cycling_weekly": "本周骑行里程",
+        "cycling_monthly": "本月骑行里程",
+        "is_acc_on": "ACC 通电状态",
+        "is_fortification_on": "设防状态",
+        "head_light_status": "大灯状态",
+        "is_cushion_lock_on": "坐垫锁状态",
+        "battery_cang_lock": "电池仓锁状态",
+        "alarm_sound_status": "报警音状态",
+        "low_power_mode_value": "低电量模式",
+        "cycling_model": "骑行模式",
+        "battery_range": "续航里程",
+        "charging_time": "充电时间",
+        "shaking_value": "震动值",
+        "location_type": "定位类型",
+        "gps_status": "GPS 状态",
+        "gsm_status": "GSM 状态",
+        "last_gps_time": "最后 GPS 时间",
+        "last_info_time": "最后信息时间",
+        "estimated_mileage_ratio": "预估里程比例",
+        "new_estimated_mileage_ratio": "新预估里程比例",
+        "battery_fault_count_a": "电池仓 A 故障数",
+        "battery_fault_count_b": "电池仓 B 故障数",
+        "battery_health_a": "电池仓 A 健康结果",
+        "battery_health_b": "电池仓 B 健康结果",
+        "last_track_type": "最后行程类型",
+        "last_track_date": "最后行程日期",
+        "last_track_power_consumption": "最后行程耗电量",
+        "last_track_meet_count": "最后行程相遇次数",
+        "last_track_track_category": "最后行程分类",
+        "last_track_mileage": "最后阶段里程"
       }
     }
   },
@@ -221,6 +255,108 @@
       },
       "tire_temperature_rear": {
         "name": "后胎温度"
+      },
+      "sku_name": {
+        "name": "车型名称"
+      },
+      "product_type": {
+        "name": "产品类型"
+      },
+      "vehicle_image_url": {
+        "name": "车辆图片地址"
+      },
+      "cycling_daily": {
+        "name": "今日骑行里程"
+      },
+      "cycling_weekly": {
+        "name": "本周骑行里程"
+      },
+      "cycling_monthly": {
+        "name": "本月骑行里程"
+      },
+      "is_acc_on": {
+        "name": "ACC 通电状态"
+      },
+      "is_fortification_on": {
+        "name": "设防状态"
+      },
+      "head_light_status": {
+        "name": "大灯状态"
+      },
+      "is_cushion_lock_on": {
+        "name": "坐垫锁状态"
+      },
+      "battery_cang_lock": {
+        "name": "电池仓锁状态"
+      },
+      "alarm_sound_status": {
+        "name": "报警音状态"
+      },
+      "low_power_mode_value": {
+        "name": "低电量模式"
+      },
+      "cycling_model": {
+        "name": "骑行模式"
+      },
+      "battery_range": {
+        "name": "续航里程"
+      },
+      "charging_time": {
+        "name": "充电时间"
+      },
+      "shaking_value": {
+        "name": "震动值"
+      },
+      "location_type": {
+        "name": "定位类型"
+      },
+      "gps_status": {
+        "name": "GPS 状态"
+      },
+      "gsm_status": {
+        "name": "GSM 状态"
+      },
+      "last_gps_time": {
+        "name": "最后 GPS 时间"
+      },
+      "last_info_time": {
+        "name": "最后信息时间"
+      },
+      "estimated_mileage_ratio": {
+        "name": "预估里程比例"
+      },
+      "new_estimated_mileage_ratio": {
+        "name": "新预估里程比例"
+      },
+      "battery_fault_count_a": {
+        "name": "电池仓 A 故障数"
+      },
+      "battery_fault_count_b": {
+        "name": "电池仓 B 故障数"
+      },
+      "battery_health_a": {
+        "name": "电池仓 A 健康结果"
+      },
+      "battery_health_b": {
+        "name": "电池仓 B 健康结果"
+      },
+      "last_track_type": {
+        "name": "最后行程类型"
+      },
+      "last_track_date": {
+        "name": "最后行程日期"
+      },
+      "last_track_power_consumption": {
+        "name": "最后行程耗电量"
+      },
+      "last_track_meet_count": {
+        "name": "最后行程相遇次数"
+      },
+      "last_track_track_category": {
+        "name": "最后行程分类"
+      },
+      "last_track_mileage": {
+        "name": "最后阶段里程"
       }
     },
     "camera": {
